@@ -609,10 +609,6 @@ export default function App() {
                   <div className="relative overflow-hidden rounded-2xl">
                     <img src={about.photo} alt={about.photoAlt} loading="lazy" className="aspect-[4/5] w-full object-cover" />
                     <div aria-hidden="true" className="bts-shade absolute inset-0" />
-                    <span className="bts-tag absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em]">
-                      <span className="bts-rec" aria-hidden="true" />
-                      {about.photoTag}
-                    </span>
                     <figcaption className="absolute inset-x-0 bottom-0 p-4 text-[15px] font-semibold leading-snug text-white">
                       {about.photoCaption}
                     </figcaption>

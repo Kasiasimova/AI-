@@ -178,7 +178,6 @@ export const about = {
   name: 'Kasi',
   photo: '/photos/work-ads.jpg',
   photoAlt: 'Ноутбук с рекламным кабинетом в лобби — рабочий процесс',
-  photoTag: 'За кадром',
   photoCaption: 'Рабочий день: настраиваю рекламу для клиента',
   paragraphs: [
     'Привет! Меня зовут Kasi, я создаю сайты для малого бизнеса и специалистов.',

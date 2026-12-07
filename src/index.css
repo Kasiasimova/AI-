@@ -375,7 +375,7 @@
 }
 
 
-/* Фото «За кадром» в блоке «Обо мне» */
+/* Фото в рамке в блоке «Обо мне» */
 .bts-frame {
   transform: rotate(-2deg);
   padding: 10px 10px 12px;
@@ -388,17 +388,6 @@
 .bts-shade {
   background: linear-gradient(180deg, transparent 45%, color-mix(in srgb, var(--color-deep) 85%, transparent) 100%);
 }
-.bts-tag {
-  color: var(--color-deep);
-  background: linear-gradient(90deg, var(--color-highlight, #F8E9B2), var(--color-highlight-2, #FBC397));
-  box-shadow: 0 6px 16px -6px rgba(0,0,0,.35);
-}
-.bts-rec {
-  width: 7px; height: 7px; border-radius: 9999px; background: #E5484D;
-  animation: bts-blink 1.4s ease-in-out infinite;
-}
-@keyframes bts-blink { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) {
-  .bts-rec { animation: none; }
   .bts-frame, .bts-frame:hover { transform: none; }
 }
