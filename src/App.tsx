@@ -4,6 +4,7 @@ import {
   contactSection,
   contacts,
   ctaLabel,
+  features,
   hero,
   payment,
   portfolio,
@@ -178,6 +179,44 @@ function PaymentNotice() {
   );
 }
 
+function RotatingWord({ words }: { words: string[] }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = window.setInterval(() => setI((v) => (v + 1) % words.length), 2200);
+    return () => window.clearInterval(t);
+  }, [words.length]);
+  return (
+    <span key={i} className="rotating-word">
+      {words[i]}
+    </span>
+  );
+}
+
+/** Переключатель светлой и тёмной темы */
+function ModeToggle() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.mode === 'dark');
+  useEffect(() => {
+    document.documentElement.dataset.mode = dark ? 'dark' : 'light';
+    try {
+      localStorage.setItem('mode', dark ? 'dark' : 'light');
+    } catch {
+      /* ignore */
+    }
+  }, [dark]);
+  return (
+    <button
+      type="button"
+      onClick={() => setDark((v) => !v)}
+      aria-label={dark ? 'Включить светлую тему' : 'Включить тёмную тему'}
+      title={dark ? 'Светлая тема' : 'Тёмная тема'}
+      className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card text-lg transition hover:border-ink"
+    >
+      <span aria-hidden="true">{dark ? '☀' : '☾'}</span>
+    </button>
+  );
+}
+
 /** Последние два слова заголовка выделяются цветом */
 function highlightTail(title: string) {
   const words = title.split(' ');
@@ -268,6 +307,7 @@ export default function App() {
             ))}
           </nav>
           <div className="flex items-center gap-2">
+            <ModeToggle />
             <WhatsAppButton size="sm" label="WhatsApp" />
             <button
               type="button"
@@ -313,7 +353,10 @@ export default function App() {
             <div className="hero-rise">
               <p className="hero-eyebrow inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold">
                 <span aria-hidden="true" className="hero-dot" />
-                {hero.eyebrow}
+                <span className="sr-only">{hero.eyebrow}</span>
+                <span aria-hidden="true">
+                  Сайты для <RotatingWord words={hero.rotating} />
+                </span>
               </p>
               <h1 className="mt-6 text-[2.75rem] font-extrabold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
                 {highlightTail(hero.title)}
@@ -328,7 +371,7 @@ export default function App() {
             {/* Карточка-меню: услуги с ценами и быстрые кнопки связи */}
             <div className="hero-rise hero-rise-2 relative mx-auto w-full max-w-md">
               <div aria-hidden="true" className="hero-card-glow absolute -inset-4 rounded-[2.75rem] sm:-inset-6" />
-              <div className="relative rounded-[2rem] border border-line bg-card p-5 shadow-xl shadow-ink/5 sm:p-6">
+              <div className="glass relative rounded-[2rem] border border-line bg-card p-5 shadow-xl shadow-ink/5 sm:p-6">
                 <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">Выберите формат</p>
                 <ul className="mt-4 space-y-2.5">
                   {services.map((service, i) => (
@@ -380,7 +423,7 @@ export default function App() {
 
         {/* 2. Услуги */}
         <Section id="services" label="Услуги" title="Какой сайт я могу сделать для вас" className="bg-card">
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="bento grid gap-5 md:grid-cols-3">
             {services.map((service, i) => (
               <article key={service.title} id={`service-${i}`} className="reveal lift scroll-mt-24 flex flex-col rounded-3xl border border-line bg-canvas p-6 sm:p-8">
                 <span className="text-sm font-bold text-accent">0{i + 1}</span>
@@ -403,6 +446,12 @@ export default function App() {
                   <PrepayButton index={i} title={service.title} price={service.price} />
                 </div>
               </article>
+            ))}
+            {features.map((f, i) => (
+              <div key={f.title} className={`reveal lift bento-tile bento-tile-${i} rounded-3xl p-6 sm:p-7`}>
+                <p className="text-xl font-extrabold">{f.title}</p>
+                <p className="mt-2 leading-relaxed opacity-85">{f.text}</p>
+              </div>
             ))}
           </div>
           <div className="mt-10 rounded-3xl border border-line bg-canvas p-6 sm:p-8">

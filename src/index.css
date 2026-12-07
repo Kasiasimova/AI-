@@ -267,3 +267,68 @@
   color: var(--color-deep);
 }
 .contact-bright a.bg-accent:hover { filter: brightness(1.05); transform: translateY(-2px); }
+
+/* ---------- Тренды 2026 ---------- */
+
+/* Тёмная тема (переключатель в шапке) */
+[data-theme="burgundy"][data-mode="dark"] {
+  --color-ink: #F7ECE8;
+  --color-ink-muted: #C4AAB0;
+  --color-canvas: #170A0E;
+  --color-surface: #241217;
+  --color-line: #3A1E26;
+  --color-accent: #C23A5E;
+  --color-accent-hover: #D8486E;
+  --color-accent-soft: #3A1621;
+  --color-accent-light: #F59AB2;
+  --color-card: #1D0D12;
+  --color-deep: #2A0B15;
+  --color-accent-2: #E0557A;
+}
+[data-mode="dark"] { color-scheme: dark; }
+
+/* Крупная типографика на первом экране */
+.hero-bright h1 { font-size: clamp(2.9rem, 8.5vw, 6.25rem); letter-spacing: -0.035em; }
+
+/* Зерно-текстура поверх градиента */
+.hero-bright::after {
+  content: "";
+  position: absolute; inset: 0; pointer-events: none; opacity: .18; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Стеклянная карточка */
+.hero-bright .glass {
+  background: color-mix(in srgb, var(--color-card) 82%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-color: color-mix(in srgb, #fff 35%, transparent);
+}
+
+/* Сменяющееся слово */
+.rotating-word {
+  display: inline-block;
+  color: var(--hero-text, #fff);
+  animation: word-in .5s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes word-in { from { opacity: 0; transform: translateY(60%); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* Бенто-сетка: плитки-преимущества */
+.bento-tile { border: 1px solid var(--color-line); }
+.bento-tile-0 {
+  color: #FFF6F0;
+  border-color: transparent;
+  background: linear-gradient(140deg, var(--color-deep), var(--color-accent));
+}
+.bento-tile-0 p:first-child { color: var(--color-highlight); }
+.bento-tile-1 { background: var(--color-accent-soft); }
+.bento-tile-2 {
+  background:
+    linear-gradient(var(--color-card), var(--color-card)) padding-box,
+    linear-gradient(90deg, var(--color-highlight), var(--color-highlight-2), var(--color-accent)) border-box;
+  border: 2px solid transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotating-word { animation: none; }
+}
