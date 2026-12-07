@@ -43,13 +43,14 @@ export default async function handler(req: Req, res: Res) {
   const params = new URLSearchParams({
     mode: 'payment',
     locale: 'ru',
-    success_url: `${origin}/?payment=success#services`,
+    success_url: `${origin}/?payment=success&session_id={CHECKOUT_SESSION_ID}#services`,
     cancel_url: `${origin}/?payment=cancel#services`,
     'line_items[0][quantity]': '1',
     'line_items[0][price_data][currency]': payment.stripeCurrency,
     'line_items[0][price_data][unit_amount]': String(prepay * 100),
     'line_items[0][price_data][product_data][name]': payment.prepaymentPercent >= 100 ? `Оплата: ${service.title}` : `Предоплата ${payment.prepaymentPercent}%: ${service.title}`,
     'metadata[service]': service.title,
+    'metadata[service_index]': String(index),
   });
 
   const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {

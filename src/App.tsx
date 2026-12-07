@@ -158,20 +158,49 @@ function PrepayButton({ index, title, price }: { index: number; title: string; p
 }
 
 function PaymentNotice() {
-  const status = new URLSearchParams(window.location.search).get('payment');
+  const params = new URLSearchParams(window.location.search);
+  const status = params.get('payment');
+  const sessionId = params.get('session_id');
   const [open, setOpen] = useState(status === 'success' || status === 'cancel');
-  if (!open) return null;
+  const [paid, setPaid] = useState<{ service: string; amount: string; shortId: string } | null>(null);
   const ok = status === 'success';
+
+  useEffect(() => {
+    if (!ok || !sessionId) return;
+    fetch('/api/notify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: sessionId }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.ok && setPaid({ service: d.service, amount: d.amount, shortId: d.shortId }))
+      .catch(() => {});
+  }, [ok, sessionId]);
+
+  if (!open) return null;
+  const waText = paid
+    ? `Здравствуйте! Я оплатил(а) «${paid.service}» (${paid.amount}). Номер оплаты: …${paid.shortId}. Давайте обсудим детали проекта.`
+    : 'Здравствуйте! Я оплатил(а) услугу на сайте. Давайте обсудим детали проекта.';
   return (
     <div
       role="status"
       className={`fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-xl items-start gap-4 rounded-2xl p-5 shadow-xl sm:inset-x-auto sm:left-1/2 sm:w-full sm:-translate-x-1/2 ${ok ? 'bg-accent text-white' : 'bg-deep text-white'}`}
     >
-      <p className="flex-1 leading-relaxed">
-        {ok
-          ? 'Спасибо! Оплата получена. Напишите мне в WhatsApp, чтобы обсудить детали проекта.'
-          : 'Оплата отменена. Если остались вопросы — напишите мне в WhatsApp.'}
-      </p>
+      <div className="flex-1 leading-relaxed">
+        <p>
+          {ok
+            ? 'Спасибо! Оплата получена. Отправьте мне сообщение в WhatsApp, чтобы начать работу над проектом.'
+            : 'Оплата отменена. Если остались вопросы — напишите мне в WhatsApp.'}
+        </p>
+        <a
+          href={ok ? whatsappWith(waText) : whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-ink"
+        >
+          {ok ? 'Сообщить об оплате в WhatsApp' : 'Написать в WhatsApp'}
+        </a>
+      </div>
       <button type="button" onClick={() => setOpen(false)} aria-label="Закрыть" className="text-2xl leading-none">
         ×
       </button>
