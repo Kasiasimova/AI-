@@ -261,6 +261,7 @@ const marqueeItems = [
   'Лендинги',
   'Сайты услуг',
   'Сайты-визитки',
+  'Интернет-магазины',
   'Удобно с телефона',
   'Кнопка WhatsApp',
   'Ссылка в Instagram',
@@ -453,7 +454,8 @@ export default function App() {
         {/* 2. Услуги */}
         <Section id="services" label="Услуги" title="Какой сайт я могу сделать для вас" className="bg-card">
           <div className="bento grid gap-5 md:grid-cols-3">
-            {services.map((service, i) => (
+            {services.map((service, i) =>
+              'wide' in service && service.wide ? null : (
               <article key={service.title} id={`service-${i}`} className="reveal lift scroll-mt-24 flex flex-col rounded-3xl border border-line bg-canvas p-6 sm:p-8">
                 <span className="text-sm font-bold text-accent">0{i + 1}</span>
                 <h3 className="mt-3 text-2xl font-extrabold leading-snug">{service.title}</h3>
@@ -476,6 +478,29 @@ export default function App() {
                 </div>
               </article>
             ))}
+            {services.map((service, i) =>
+              'wide' in service && service.wide ? (
+                <article key={service.title} id={`service-${i}`} className="reveal lift scroll-mt-24 rounded-3xl border border-line bg-canvas p-6 sm:p-8 md:col-span-3">
+                  <div className="grid gap-6 md:grid-cols-[1.1fr_1.4fr_auto] md:items-end md:gap-10">
+                    <div>
+                      <span className="text-sm font-bold text-accent">0{i + 1}</span>
+                      <h3 className="mt-3 text-2xl font-extrabold leading-snug sm:text-3xl">{service.title}</h3>
+                      <p className="mt-5 text-sm font-bold uppercase tracking-wider text-ink-muted">Кому подходит</p>
+                      <p className="mt-1.5 text-[17px] leading-relaxed">{service.forWhom}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold uppercase tracking-wider text-ink-muted">Какую задачу решает</p>
+                      <p className="mt-1.5 text-[17px] leading-relaxed">{service.task}</p>
+                    </div>
+                    <div className="border-t border-line pt-5 md:min-w-56 md:border-l md:border-t-0 md:pl-8 md:pt-0">
+                      <p className="text-sm font-semibold text-ink-muted">Стоимость</p>
+                      <p className="mt-1 text-3xl font-extrabold">от {formatSom(service.price)}</p>
+                      <PrepayButton index={i} title={service.title} price={service.price} />
+                    </div>
+                  </div>
+                </article>
+              ) : null,
+            )}
             {features.map((f, i) => (
               <div key={f.title} className={`reveal lift bento-tile bento-tile-${i} rounded-3xl p-6 sm:p-7`}>
                 <p className="text-xl font-extrabold">{f.title}</p>
