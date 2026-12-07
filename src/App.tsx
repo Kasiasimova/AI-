@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   about,
   contactSection,
@@ -178,7 +178,69 @@ function PaymentNotice() {
   );
 }
 
+/** Последние два слова заголовка выделяются цветом */
+function highlightTail(title: string) {
+  const words = title.split(' ');
+  if (words.length < 3) return title;
+  return (
+    <>
+      {words.slice(0, -2).join(' ')} <span className="hl">{words.slice(-2).join(' ')}</span>
+    </>
+  );
+}
+
+const marqueeItems = [
+  'Лендинги',
+  'Сайты услуг',
+  'Сайты-визитки',
+  'Удобно с телефона',
+  'Кнопка WhatsApp',
+  'Ссылка в Instagram',
+  'Понятные тексты',
+];
+
+function Marquee() {
+  const row = marqueeItems.map((item) => (
+    <span key={item} className="flex items-center gap-6 whitespace-nowrap">
+      {item}
+      <span aria-hidden="true" className="marquee-star">✦</span>
+    </span>
+  ));
+  return (
+    <div className="marquee overflow-hidden py-4 text-lg font-bold sm:text-xl" aria-label={marqueeItems.join(', ')}>
+      <div className="marquee-track flex w-max gap-6" aria-hidden="true">
+        {row}
+        {row}
+      </div>
+    </div>
+  );
+}
+
+/** Плавное появление блоков при прокрутке */
+function useReveal() {
+  useEffect(() => {
+    const els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      els.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-visible');
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.12 },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+}
+
 export default function App() {
+  useReveal();
   const [menuOpen, setMenuOpen] = useState(false);
   const hasPortfolio = portfolio.length > 0;
 
@@ -244,14 +306,17 @@ export default function App() {
 
       <main id="top">
         {/* 1. Первый экран */}
-        <section className="px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.25fr_1fr]">
-            <div>
-              <p className="inline-flex rounded-full bg-accent-soft px-4 py-1.5 text-sm font-bold text-accent">
+        <section className="hero-bright relative overflow-hidden px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20">
+          <div aria-hidden="true" className="hero-orb hero-orb-1" />
+          <div aria-hidden="true" className="hero-orb hero-orb-2" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.25fr_1fr]">
+            <div className="hero-rise">
+              <p className="hero-eyebrow inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold">
+                <span aria-hidden="true" className="hero-dot" />
                 {hero.eyebrow}
               </p>
               <h1 className="mt-6 text-[2.75rem] font-extrabold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
-                {hero.title}
+                {highlightTail(hero.title)}
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-muted sm:text-xl">{hero.text}</p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -261,8 +326,8 @@ export default function App() {
             </div>
 
             {/* Карточка-меню: услуги с ценами и быстрые кнопки связи */}
-            <div className="relative mx-auto w-full max-w-md">
-              <div aria-hidden="true" className="absolute -inset-4 rounded-[2.75rem] bg-accent-soft sm:-inset-6" />
+            <div className="hero-rise hero-rise-2 relative mx-auto w-full max-w-md">
+              <div aria-hidden="true" className="hero-card-glow absolute -inset-4 rounded-[2.75rem] sm:-inset-6" />
               <div className="relative rounded-[2rem] border border-line bg-card p-5 shadow-xl shadow-ink/5 sm:p-6">
                 <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">Выберите формат</p>
                 <ul className="mt-4 space-y-2.5">
@@ -311,11 +376,13 @@ export default function App() {
           </div>
         </section>
 
+        <Marquee />
+
         {/* 2. Услуги */}
         <Section id="services" label="Услуги" title="Какой сайт я могу сделать для вас" className="bg-card">
           <div className="grid gap-5 md:grid-cols-3">
             {services.map((service, i) => (
-              <article key={service.title} id={`service-${i}`} className="scroll-mt-24 flex flex-col rounded-3xl border border-line bg-canvas p-6 sm:p-8">
+              <article key={service.title} id={`service-${i}`} className="reveal lift scroll-mt-24 flex flex-col rounded-3xl border border-line bg-canvas p-6 sm:p-8">
                 <span className="text-sm font-bold text-accent">0{i + 1}</span>
                 <h3 className="mt-3 text-2xl font-extrabold leading-snug">{service.title}</h3>
                 <p className="mt-5 text-sm font-bold uppercase tracking-wider text-ink-muted">Кому подходит</p>
@@ -403,8 +470,8 @@ export default function App() {
         >
           <ol className="grid gap-4 lg:grid-cols-5 lg:gap-5">
             {steps.map((step, i) => (
-              <li key={step.title} className="flex gap-4 rounded-3xl border border-line bg-card p-6 lg:flex-col">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-extrabold text-white">
+              <li key={step.title} className="reveal lift flex gap-4 rounded-3xl border border-line bg-card p-6 lg:flex-col">
+                <span className="num-grad flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-extrabold text-white">
                   {i + 1}
                 </span>
                 <div>
@@ -469,7 +536,7 @@ export default function App() {
 
         {/* 6. Контакты */}
         <section id="contacts" className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
-          <div className="mx-auto max-w-6xl rounded-[2rem] bg-deep px-6 py-12 text-center text-white sm:px-12 sm:py-20">
+          <div className="mx-auto max-w-6xl contact-bright relative overflow-hidden rounded-[2rem] bg-deep px-6 py-12 text-center text-white sm:px-12 sm:py-20">
             <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent-light">Контакты</p>
             <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-extrabold leading-tight sm:text-5xl">
               {contactSection.title}
