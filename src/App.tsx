@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   about,
   contactSection,
   contacts,
   ctaLabel,
+  features,
   hero,
   payment,
   portfolio,
@@ -13,7 +14,7 @@ import {
   whatsappWith,
 } from './content';
 
-const formatSom = (n: number) => `${n.toLocaleString('ru-RU').replace(/\u00a0|\u202f/g, ' ')} ${payment.currency}`;
+const formatSom = (n: number) => `${payment.currency}${n.toLocaleString('en-US')}`;
 
 function prepaymentLink(serviceTitle: string, price: number) {
   if (payment.provider === 'finik-link' && payment.finikPaymentUrl) return payment.finikPaymentUrl;
@@ -74,7 +75,7 @@ function InstagramLink({ className = '' }: { className?: string }) {
       href={contacts.instagramUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-6 py-3.5 font-semibold text-ink transition hover:border-ink ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full border border-line bg-card px-6 py-3.5 font-semibold text-ink transition hover:border-ink ${className}`}
     >
       <InstagramIcon />
       Instagram {contacts.instagramHandle}
@@ -164,7 +165,7 @@ function PaymentNotice() {
   return (
     <div
       role="status"
-      className={`fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-xl items-start gap-4 rounded-2xl p-5 shadow-xl sm:inset-x-auto sm:left-1/2 sm:w-full sm:-translate-x-1/2 ${ok ? 'bg-accent text-white' : 'bg-ink text-white'}`}
+      className={`fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-xl items-start gap-4 rounded-2xl p-5 shadow-xl sm:inset-x-auto sm:left-1/2 sm:w-full sm:-translate-x-1/2 ${ok ? 'bg-accent text-white' : 'bg-deep text-white'}`}
     >
       <p className="flex-1 leading-relaxed">
         {ok
@@ -178,7 +179,107 @@ function PaymentNotice() {
   );
 }
 
+function RotatingWord({ words }: { words: string[] }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = window.setInterval(() => setI((v) => (v + 1) % words.length), 2200);
+    return () => window.clearInterval(t);
+  }, [words.length]);
+  return (
+    <span key={i} className="rotating-word">
+      {words[i]}
+    </span>
+  );
+}
+
+/** Переключатель светлой и тёмной темы */
+function ModeToggle() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.mode === 'dark');
+  useEffect(() => {
+    document.documentElement.dataset.mode = dark ? 'dark' : 'light';
+    try {
+      localStorage.setItem('mode', dark ? 'dark' : 'light');
+    } catch {
+      /* ignore */
+    }
+  }, [dark]);
+  return (
+    <button
+      type="button"
+      onClick={() => setDark((v) => !v)}
+      aria-label={dark ? 'Включить светлую тему' : 'Включить тёмную тему'}
+      title={dark ? 'Светлая тема' : 'Тёмная тема'}
+      className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card text-lg transition hover:border-ink"
+    >
+      <span aria-hidden="true">{dark ? '☀' : '☾'}</span>
+    </button>
+  );
+}
+
+/** Последние два слова заголовка выделяются цветом */
+function highlightTail(title: string) {
+  const words = title.split(' ');
+  if (words.length < 3) return title;
+  return (
+    <>
+      {words.slice(0, -2).join(' ')} <span className="hl">{words.slice(-2).join(' ')}</span>
+    </>
+  );
+}
+
+const marqueeItems = [
+  'Лендинги',
+  'Сайты услуг',
+  'Сайты-визитки',
+  'Удобно с телефона',
+  'Кнопка WhatsApp',
+  'Ссылка в Instagram',
+  'Понятные тексты',
+];
+
+function Marquee() {
+  const row = marqueeItems.map((item) => (
+    <span key={item} className="flex items-center gap-6 whitespace-nowrap">
+      {item}
+      <span aria-hidden="true" className="marquee-star">✦</span>
+    </span>
+  ));
+  return (
+    <div className="marquee overflow-hidden py-4 text-lg font-bold sm:text-xl" aria-label={marqueeItems.join(', ')}>
+      <div className="marquee-track flex w-max gap-6" aria-hidden="true">
+        {row}
+        {row}
+      </div>
+    </div>
+  );
+}
+
+/** Плавное появление блоков при прокрутке */
+function useReveal() {
+  useEffect(() => {
+    const els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      els.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-visible');
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.12 },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+}
+
 export default function App() {
+  useReveal();
   const [menuOpen, setMenuOpen] = useState(false);
   const hasPortfolio = portfolio.length > 0;
 
@@ -206,6 +307,7 @@ export default function App() {
             ))}
           </nav>
           <div className="flex items-center gap-2">
+            <ModeToggle />
             <WhatsAppButton size="sm" label="WhatsApp" />
             <button
               type="button"
@@ -213,7 +315,7 @@ export default function App() {
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white md:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card md:hidden"
             >
               <span className="relative block h-3 w-4">
                 <span
@@ -244,14 +346,20 @@ export default function App() {
 
       <main id="top">
         {/* 1. Первый экран */}
-        <section className="px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.25fr_1fr]">
-            <div>
-              <p className="inline-flex rounded-full bg-accent-soft px-4 py-1.5 text-sm font-bold text-accent">
-                {hero.eyebrow}
+        <section className="hero-bright relative overflow-hidden px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20">
+          <div aria-hidden="true" className="hero-orb hero-orb-1" />
+          <div aria-hidden="true" className="hero-orb hero-orb-2" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.25fr_1fr]">
+            <div className="hero-rise">
+              <p className="hero-eyebrow inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold">
+                <span aria-hidden="true" className="hero-dot" />
+                <span className="sr-only">{hero.eyebrow}</span>
+                <span aria-hidden="true">
+                  Сайты для <RotatingWord words={hero.rotating} />
+                </span>
               </p>
               <h1 className="mt-6 text-[2.75rem] font-extrabold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
-                {hero.title}
+                {highlightTail(hero.title)}
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-muted sm:text-xl">{hero.text}</p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -260,34 +368,64 @@ export default function App() {
               <p className="mt-4 text-[15px] text-ink-muted">{hero.note}</p>
             </div>
 
-            {/* Схематичный «сайт на телефоне» вместо фото */}
-            <div aria-hidden="true" className="relative mx-auto hidden w-full max-w-sm sm:block">
-              <div className="absolute -inset-6 rounded-[3rem] bg-accent-soft" />
-              <div className="relative rounded-[2.25rem] border border-line bg-white p-4 shadow-xl shadow-ink/5">
-                <div className="mx-auto mb-4 h-1.5 w-16 rounded-full bg-line" />
-                <div className="rounded-2xl bg-surface p-5">
-                  <div className="h-2.5 w-20 rounded-full bg-accent/30" />
-                  <div className="mt-4 h-5 w-4/5 rounded-full bg-ink/80" />
-                  <div className="mt-2 h-5 w-3/5 rounded-full bg-ink/80" />
-                  <div className="mt-4 h-2.5 w-full rounded-full bg-ink/10" />
-                  <div className="mt-2 h-2.5 w-11/12 rounded-full bg-ink/10" />
-                  <div className="mt-5 h-10 w-full rounded-full bg-accent" />
+            {/* Карточка-меню: услуги с ценами и быстрые кнопки связи */}
+            <div className="hero-rise hero-rise-2 relative mx-auto w-full max-w-md">
+              <div aria-hidden="true" className="hero-card-glow absolute -inset-4 rounded-[2.75rem] sm:-inset-6" />
+              <div className="glass relative rounded-[2rem] border border-line bg-card p-5 shadow-xl shadow-ink/5 sm:p-6">
+                <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">Выберите формат</p>
+                <ul className="mt-4 space-y-2.5">
+                  {services.map((service, i) => (
+                    <li key={service.title}>
+                      <a
+                        href={`#service-${i}`}
+                        className="group flex items-center justify-between gap-4 rounded-2xl bg-surface px-4 py-3.5 transition hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
+                      >
+                        <span>
+                          <span className="block font-bold leading-snug">{service.title}</span>
+                          <span className="mt-0.5 block text-[15px] text-ink-muted">от {formatSom(service.price)}</span>
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card text-lg text-accent transition group-hover:bg-accent group-hover:text-white"
+                        >
+                          →
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-5 grid gap-2.5">
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-3.5 font-bold text-white transition hover:bg-accent-hover"
+                  >
+                    <WhatsAppIcon />
+                    Написать в WhatsApp
+                  </a>
+                  <a
+                    href={contacts.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-line px-5 py-3 font-semibold transition hover:border-ink"
+                  >
+                    <InstagramIcon />
+                    {contacts.instagramHandle}
+                  </a>
                 </div>
-                <div className="mt-3 grid grid-cols-2 gap-3">
-                  <div className="h-20 rounded-2xl bg-surface" />
-                  <div className="h-20 rounded-2xl bg-surface" />
-                </div>
-                <div className="mt-3 h-14 rounded-2xl bg-surface" />
               </div>
             </div>
           </div>
         </section>
 
+        <Marquee />
+
         {/* 2. Услуги */}
-        <Section id="services" label="Услуги" title="Какой сайт я могу сделать для вас" className="bg-white">
-          <div className="grid gap-5 md:grid-cols-3">
+        <Section id="services" label="Услуги" title="Какой сайт я могу сделать для вас" className="bg-card">
+          <div className="bento grid gap-5 md:grid-cols-3">
             {services.map((service, i) => (
-              <article key={service.title} className="flex flex-col rounded-3xl border border-line bg-canvas p-6 sm:p-8">
+              <article key={service.title} id={`service-${i}`} className="reveal lift scroll-mt-24 flex flex-col rounded-3xl border border-line bg-canvas p-6 sm:p-8">
                 <span className="text-sm font-bold text-accent">0{i + 1}</span>
                 <h3 className="mt-3 text-2xl font-extrabold leading-snug">{service.title}</h3>
                 <p className="mt-5 text-sm font-bold uppercase tracking-wider text-ink-muted">Кому подходит</p>
@@ -308,6 +446,12 @@ export default function App() {
                   <PrepayButton index={i} title={service.title} price={service.price} />
                 </div>
               </article>
+            ))}
+            {features.map((f, i) => (
+              <div key={f.title} className={`reveal lift bento-tile bento-tile-${i} rounded-3xl p-6 sm:p-7`}>
+                <p className="text-xl font-extrabold">{f.title}</p>
+                <p className="mt-2 leading-relaxed opacity-85">{f.text}</p>
+              </div>
             ))}
           </div>
           <div className="mt-10 rounded-3xl border border-line bg-canvas p-6 sm:p-8">
@@ -344,7 +488,7 @@ export default function App() {
                         <img src={item.image} alt={item.title} loading="lazy" className="h-full w-full object-cover" />
                       )}
                       {item.study && (
-                        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-ink">
+                        <span className="absolute left-3 top-3 rounded-full bg-card/95 px-3 py-1 text-xs font-bold text-ink">
                           Учебный проект
                         </span>
                       )}
@@ -371,12 +515,12 @@ export default function App() {
           id="process"
           label="Как проходит работа"
           title="Пять понятных шагов от идеи до готового сайта"
-          className={hasPortfolio ? 'bg-white' : ''}
+          className={hasPortfolio ? 'bg-card' : ''}
         >
           <ol className="grid gap-4 lg:grid-cols-5 lg:gap-5">
             {steps.map((step, i) => (
-              <li key={step.title} className="flex gap-4 rounded-3xl border border-line bg-white p-6 lg:flex-col">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-extrabold text-white">
+              <li key={step.title} className="reveal lift flex gap-4 rounded-3xl border border-line bg-card p-6 lg:flex-col">
+                <span className="num-grad flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-extrabold text-white">
                   {i + 1}
                 </span>
                 <div>
@@ -393,7 +537,7 @@ export default function App() {
           id="about"
           label="Обо мне"
           title="Делаю сайты, которые понятны вашим клиентам"
-          className={hasPortfolio ? '' : 'bg-white'}
+          className={hasPortfolio ? '' : 'bg-card'}
         >
           <div className="grid gap-10 lg:grid-cols-[340px_1fr] lg:gap-16">
             <div className="overflow-hidden rounded-3xl border border-line bg-canvas">
@@ -441,7 +585,7 @@ export default function App() {
 
         {/* 6. Контакты */}
         <section id="contacts" className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
-          <div className="mx-auto max-w-6xl rounded-[2rem] bg-ink px-6 py-12 text-center text-white sm:px-12 sm:py-20">
+          <div className="mx-auto max-w-6xl contact-bright relative overflow-hidden rounded-[2rem] bg-deep px-6 py-12 text-center text-white sm:px-12 sm:py-20">
             <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent-light">Контакты</p>
             <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-extrabold leading-tight sm:text-5xl">
               {contactSection.title}

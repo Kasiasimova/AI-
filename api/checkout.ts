@@ -47,9 +47,8 @@ export default async function handler(req: Req, res: Res) {
     cancel_url: `${origin}/?payment=cancel#services`,
     'line_items[0][quantity]': '1',
     'line_items[0][price_data][currency]': payment.stripeCurrency,
-    'line_items[0][price_data][unit_amount]': String(Math.round((prepay / payment.somPerUsd) * 100)),
+    'line_items[0][price_data][unit_amount]': String(prepay * 100),
     'line_items[0][price_data][product_data][name]': payment.prepaymentPercent >= 100 ? `Оплата: ${service.title}` : `Предоплата ${payment.prepaymentPercent}%: ${service.title}`,
-    'line_items[0][price_data][product_data][description]': `${prepay} ${payment.currency} по курсу ${payment.somPerUsd} сом за $1.`,
     'metadata[service]': service.title,
   });
 
