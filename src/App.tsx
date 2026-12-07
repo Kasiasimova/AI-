@@ -605,7 +605,19 @@ export default function App() {
           <div className="grid gap-10 lg:grid-cols-[340px_1fr] lg:gap-16">
             <div className="overflow-hidden rounded-3xl border border-line bg-canvas">
               {about.photo && (
-                <img src={about.photo} alt={about.photoAlt} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+                <figure className="bts-frame relative m-4 mb-0 lg:m-5 lg:mb-0">
+                  <div className="relative overflow-hidden rounded-2xl">
+                    <img src={about.photo} alt={about.photoAlt} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+                    <div aria-hidden="true" className="bts-shade absolute inset-0" />
+                    <span className="bts-tag absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em]">
+                      <span className="bts-rec" aria-hidden="true" />
+                      {about.photoTag}
+                    </span>
+                    <figcaption className="absolute inset-x-0 bottom-0 p-4 text-[15px] font-semibold leading-snug text-white">
+                      {about.photoCaption}
+                    </figcaption>
+                  </div>
+                </figure>
               )}
               {(
                 <div className="flex items-center gap-5 p-6 lg:p-7">
