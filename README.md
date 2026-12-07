@@ -19,6 +19,8 @@
 | Что | Где |
 |---|---|
 | Все тексты, WhatsApp, готовое сообщение, Instagram | `src/content.ts` |
+| Цены услуг и процент предоплаты | `src/content.ts`: поле `price` у услуг и блок `payment` |
+| Ссылка на оплату Finik | `src/content.ts`: `payment.finikPaymentUrl` (пока пусто — кнопки ведут в WhatsApp) |
 | Работы в портфолио | `src/content.ts`, список `portfolio` (пока пустой — раздел скрыт) |
 | Картинки работ | папка `public/portfolio/` |
 | Ваше фото | положите в `public/` и впишите путь в `about.photo` в `src/content.ts` |

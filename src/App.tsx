@@ -5,11 +5,23 @@ import {
   contacts,
   ctaLabel,
   hero,
+  payment,
   portfolio,
   services,
   steps,
   whatsappUrl,
+  whatsappWith,
 } from './content';
+
+const formatSom = (n: number) => `${n.toLocaleString('ru-RU').replace(/\u00a0|\u202f/g, ' ')} ${payment.currency}`;
+
+function prepaymentLink(serviceTitle: string, price: number) {
+  if (payment.finikPaymentUrl) return payment.finikPaymentUrl;
+  const prepay = Math.round((price * payment.prepaymentPercent) / 100);
+  return whatsappWith(
+    `Здравствуйте! Хочу заказать «${serviceTitle}» (от ${formatSom(price)}). Хочу внести предоплату ${payment.prepaymentPercent}% (от ${formatSom(prepay)}) через Finik. Подскажите, пожалуйста, как оплатить?`,
+  );
+}
 
 function WhatsAppIcon({ className = 'h-5 w-5' }: { className?: string }) {
   return (
@@ -210,10 +222,44 @@ export default function App() {
                 <p className="mt-1.5 text-[17px] leading-relaxed">{service.forWhom}</p>
                 <p className="mt-5 text-sm font-bold uppercase tracking-wider text-ink-muted">Какую задачу решает</p>
                 <p className="mt-1.5 text-[17px] leading-relaxed">{service.task}</p>
+                <div className="mt-auto pt-7">
+                  <div className="border-t border-line pt-5">
+                    <p className="text-sm font-semibold text-ink-muted">Стоимость</p>
+                    <p className="mt-1 text-3xl font-extrabold">от {formatSom(service.price)}</p>
+                    <p className="mt-1 text-[15px] text-ink-muted">
+                      Предоплата {payment.prepaymentPercent}% — от{' '}
+                      {formatSom(Math.round((service.price * payment.prepaymentPercent) / 100))}
+                    </p>
+                  </div>
+                  <a
+                    href={prepaymentLink(service.title, service.price)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-5 inline-flex w-full items-center justify-center rounded-full border-2 border-accent px-5 py-3 font-bold text-accent transition hover:bg-accent hover:text-white"
+                  >
+                    Внести предоплату {payment.prepaymentPercent}%
+                  </a>
+                </div>
               </article>
             ))}
           </div>
-          <div className="mt-10 flex flex-col items-start gap-3 rounded-3xl bg-accent-soft p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div className="mt-10 rounded-3xl border border-line bg-canvas p-6 sm:p-8">
+            <h3 className="text-2xl font-extrabold">{payment.title}</h3>
+            <ol className="mt-5 grid gap-4 md:grid-cols-3">
+              {payment.points.map((point, i) => (
+                <li key={point} className="flex gap-3 text-[17px] leading-relaxed">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft font-extrabold text-accent">
+                    {i + 1}
+                  </span>
+                  {point}
+                </li>
+              ))}
+            </ol>
+            <p className="mt-5 text-[15px] text-ink-muted">
+              Цены указаны «от»: точная стоимость зависит от объёма работы и того, какие материалы у вас уже есть.
+            </p>
+          </div>
+          <div className="mt-5 flex flex-col items-start gap-3 rounded-3xl bg-accent-soft p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <p className="text-lg font-semibold">Не уверены, что выбрать? Напишите — подскажу.</p>
             <WhatsAppButton />
           </div>
