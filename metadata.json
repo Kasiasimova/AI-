@@ -1,0 +1,6 @@
+{
+  "name": "Kasi Sarlbk — Официальный сайт @kasi_sarlbk",
+  "description": "Персональный editorial-сайт и портфолио Instagram-профиля @kasi_sarlbk: галерея работ, направления сотрудничества, ссылки и встроенный редактор контента.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
