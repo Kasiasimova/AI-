@@ -13,7 +13,7 @@ import {
   whatsappWith,
 } from './content';
 
-const formatSom = (n: number) => `${n.toLocaleString('ru-RU').replace(/\u00a0|\u202f/g, ' ')} ${payment.currency}`;
+const formatSom = (n: number) => `${payment.currency}${n.toLocaleString('en-US')}`;
 
 function prepaymentLink(serviceTitle: string, price: number) {
   if (payment.provider === 'finik-link' && payment.finikPaymentUrl) return payment.finikPaymentUrl;
