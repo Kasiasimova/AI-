@@ -605,8 +605,8 @@ export default function App() {
           <div className="grid gap-10 lg:grid-cols-[340px_1fr] lg:gap-16">
             <div className="overflow-hidden rounded-3xl border border-line bg-canvas">
               {about.photo && (
-                <figure className="bts-frame relative m-4 mb-0 lg:m-5 lg:mb-0">
-                  <div className="relative overflow-hidden rounded-2xl">
+                <figure className="relative">
+                  <div className="relative overflow-hidden">
                     <img src={about.photo} alt={about.photoAlt} loading="lazy" className="aspect-[4/5] w-full object-cover" />
                     <div aria-hidden="true" className="bts-shade absolute inset-0" />
                     <figcaption className="absolute inset-x-0 bottom-0 p-4 text-[15px] font-semibold leading-snug text-white">
