@@ -5,7 +5,7 @@
  * Environment Variables). Пока используется только тестовый ключ sk_test_..., живые ключи
  * функция не принимает.
  */
-import { payment, services } from '../src/content';
+import { payment, services } from '../src/content.js';
 
 type Req = { method?: string; body?: unknown; headers: Record<string, string | string[] | undefined> };
 type Res = {
