@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { LangProvider } from './lang.tsx';
 import './index.css';
 
 // Просмотр вариантов оформления: ?theme=sunset | burgundy | green | dark | light | warm | lavender | mono | ocean | blush
@@ -18,6 +19,8 @@ try {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <LangProvider>
+      <App />
+    </LangProvider>
   </StrictMode>
 );

@@ -391,3 +391,9 @@
 
 /* Не даём декоративным пятнам растягивать страницу вбок */
 html, body { overflow-x: clip; }
+
+/* Чат-бот */
+.chat-chips { scrollbar-width: thin; }
+.chat-panel { animation: chat-in .22s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes chat-in { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .chat-panel { animation: none; } }

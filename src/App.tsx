@@ -1,27 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import {
-  about,
-  contactSection,
-  contacts,
-  ctaLabel,
-  features,
-  hero,
-  payment,
-  portfolio,
-  services,
-  steps,
-  whatsappUrl,
-  whatsappWith,
-} from './content';
+import { about, contacts, payment, portfolio, services, whatsappWith } from './content';
+import { LANGS, type Lang } from './i18n';
+import { useLang } from './lang';
+import ChatBot from './ChatBot';
 
 const formatSom = (n: number) => `${payment.currency}${n.toLocaleString('en-US')}`;
 
-function prepaymentLink(serviceTitle: string, price: number) {
+function prepaymentLink(message: string) {
   if (payment.provider === 'finik-link' && payment.finikPaymentUrl) return payment.finikPaymentUrl;
-  const prepay = Math.round((price * payment.prepaymentPercent) / 100);
-  return whatsappWith(
-    `Здравствуйте! Хочу заказать «${serviceTitle}» (от ${formatSom(price)}). ${payment.prepaymentPercent >= 100 ? '' : `Хочу внести предоплату ${payment.prepaymentPercent}% (от ${formatSom(prepay)}). `}Подскажите, пожалуйста, как оплатить?`,
-  );
+  return whatsappWith(message);
 }
 
 function WhatsAppIcon({ className = 'h-5 w-5' }: { className?: string }) {
@@ -51,20 +38,21 @@ function InstagramIcon({ className = 'h-5 w-5' }: { className?: string }) {
   );
 }
 
-function WhatsAppButton({ size = 'lg', label = ctaLabel }: { size?: 'lg' | 'sm'; label?: string }) {
+function WhatsAppButton({ size = 'lg', label }: { size?: 'lg' | 'sm'; label?: string }) {
+  const { t } = useLang();
   const sizing =
     size === 'lg'
       ? 'w-full sm:w-auto px-7 py-4 text-base sm:text-lg'
       : 'px-4 py-2.5 text-sm';
   return (
     <a
-      href={whatsappUrl}
+      href={whatsappWith(t.whatsappMessage)}
       target="_blank"
       rel="noopener noreferrer"
       className={`inline-flex items-center justify-center gap-2.5 rounded-full bg-accent font-bold text-white shadow-sm transition hover:bg-accent-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent ${sizing}`}
     >
       <WhatsAppIcon className={size === 'lg' ? 'h-6 w-6' : 'h-5 w-5'} />
-      {label}
+      {label ?? t.ctaLabel}
     </a>
   );
 }
@@ -108,15 +96,17 @@ function Section({
 }
 
 function PrepayButton({ index, title, price }: { index: number; title: string; price: number }) {
+  const { t } = useLang();
+  const orderLink = prepaymentLink(t.ui.orderMessage(title, formatSom(price)));
   const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
   const [error, setError] = useState('');
   const className =
     'mt-5 inline-flex w-full items-center justify-center rounded-full border-2 border-accent px-5 py-3 font-bold text-accent transition hover:bg-accent hover:text-white disabled:opacity-60';
-  const label = payment.prepaymentPercent >= 100 ? 'Оплатить' : `Внести предоплату ${payment.prepaymentPercent}%`;
+  const label = payment.prepaymentPercent >= 100 ? t.ui.pay : t.ui.prepay(payment.prepaymentPercent);
 
   if (payment.provider !== 'stripe-test') {
     return (
-      <a href={prepaymentLink(title, price)} target="_blank" rel="noopener noreferrer" className={className}>
+      <a href={orderLink} target="_blank" rel="noopener noreferrer" className={className}>
         {label}
       </a>
     );
@@ -132,24 +122,24 @@ function PrepayButton({ index, title, price }: { index: number; title: string; p
         body: JSON.stringify({ service: index }),
       });
       const data = (await r.json().catch(() => ({}))) as { url?: string; error?: string };
-      if (!r.ok || !data.url) throw new Error(data.error || 'Не удалось открыть оплату.');
+      if (!r.ok || !data.url) throw new Error(data.error || t.ui.payError);
       window.location.href = data.url;
     } catch (e) {
       setState('error');
-      setError(e instanceof Error ? e.message : 'Не удалось открыть оплату.');
+      setError(e instanceof Error ? e.message : t.ui.payError);
     }
   }
 
   return (
     <>
       <button type="button" onClick={pay} disabled={state === 'loading'} className={className}>
-        {state === 'loading' ? 'Открываю оплату…' : label}
+        {state === 'loading' ? t.ui.opening : label}
       </button>
       {state === 'error' && (
         <p role="alert" className="mt-2 text-sm text-red-700">
           {error}{' '}
-          <a href={prepaymentLink(title, price)} target="_blank" rel="noopener noreferrer" className="underline">
-            Написать в WhatsApp
+          <a href={orderLink} target="_blank" rel="noopener noreferrer" className="underline">
+            {t.ui.writeWhatsapp}
           </a>
         </p>
       )}
@@ -158,6 +148,7 @@ function PrepayButton({ index, title, price }: { index: number; title: string; p
 }
 
 function PaymentNotice() {
+  const { t } = useLang();
   const params = new URLSearchParams(window.location.search);
   const status = params.get('payment');
   const sessionId = params.get('session_id');
@@ -178,30 +169,26 @@ function PaymentNotice() {
   }, [ok, sessionId]);
 
   if (!open) return null;
-  const waText = paid
-    ? `Здравствуйте! Я оплатил(а) «${paid.service}» (${paid.amount}). Номер оплаты: …${paid.shortId}. Давайте обсудим детали проекта.`
-    : 'Здравствуйте! Я оплатил(а) услугу на сайте. Давайте обсудим детали проекта.';
+  const waText = paid ? t.ui.paidMsg(paid.service, paid.amount, paid.shortId) : t.ui.paidMsgGeneric;
   return (
     <div
       role="status"
-      className={`fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-xl items-start gap-4 rounded-2xl p-5 shadow-xl sm:inset-x-auto sm:left-1/2 sm:w-full sm:-translate-x-1/2 ${ok ? 'bg-accent text-white' : 'bg-deep text-white'}`}
+      className={`fixed inset-x-4 bottom-24 z-40 mx-auto flex max-w-xl items-start gap-4 rounded-2xl p-5 shadow-xl sm:inset-x-auto sm:left-1/2 sm:w-full sm:-translate-x-1/2 ${ok ? 'bg-accent text-white' : 'bg-deep text-white'}`}
     >
       <div className="flex-1 leading-relaxed">
         <p>
-          {ok
-            ? 'Спасибо! Оплата получена. Отправьте мне сообщение в WhatsApp, чтобы начать работу над проектом.'
-            : 'Оплата отменена. Если остались вопросы — напишите мне в WhatsApp.'}
+          {ok ? t.ui.paidOk : t.ui.paidCancel}
         </p>
         <a
-          href={ok ? whatsappWith(waText) : whatsappUrl}
+          href={whatsappWith(ok ? waText : t.whatsappMessage)}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-3 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-ink"
         >
-          {ok ? 'Сообщить об оплате в WhatsApp' : 'Написать в WhatsApp'}
+          {ok ? t.ui.reportPaid : t.ui.writeWhatsapp}
         </a>
       </div>
-      <button type="button" onClick={() => setOpen(false)} aria-label="Закрыть" className="text-2xl leading-none">
+      <button type="button" onClick={() => setOpen(false)} aria-label={t.ui.close} className="text-2xl leading-none">
         ×
       </button>
     </div>
@@ -224,6 +211,7 @@ function RotatingWord({ words }: { words: string[] }) {
 
 /** Переключатель светлой и тёмной темы */
 function ModeToggle() {
+  const { t } = useLang();
   const [dark, setDark] = useState(() => document.documentElement.dataset.mode === 'dark');
   useEffect(() => {
     document.documentElement.dataset.mode = dark ? 'dark' : 'light';
@@ -237,12 +225,34 @@ function ModeToggle() {
     <button
       type="button"
       onClick={() => setDark((v) => !v)}
-      aria-label={dark ? 'Включить светлую тему' : 'Включить тёмную тему'}
-      title={dark ? 'Светлая тема' : 'Тёмная тема'}
+      aria-label={dark ? t.ui.themeLight : t.ui.themeDark}
+      title={dark ? t.ui.themeLight : t.ui.themeDark}
       className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card text-lg transition hover:border-ink"
     >
       <span aria-hidden="true">{dark ? '☀' : '☾'}</span>
     </button>
+  );
+}
+
+/** Переключатель языка: RU / KG / EN */
+function LangSwitch() {
+  const { lang, setLang, t } = useLang();
+  return (
+    <div role="group" aria-label={t.ui.langLabel} className="flex h-10 items-center rounded-full border border-line bg-card p-1 text-xs font-bold">
+      {LANGS.map((l) => (
+        <button
+          key={l.code}
+          type="button"
+          lang={l.code}
+          onClick={() => setLang(l.code as Lang)}
+          aria-pressed={lang === l.code}
+          title={l.name}
+          className={`h-8 min-w-8 rounded-full px-1.5 transition sm:px-2 ${lang === l.code ? 'bg-accent text-white' : 'text-ink-muted hover:text-ink'}`}
+        >
+          {l.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -257,19 +267,8 @@ function highlightTail(title: string) {
   );
 }
 
-const marqueeItems = [
-  'Лендинги',
-  'Сайты услуг',
-  'Сайты-визитки',
-  'Интернет-магазины',
-  'Сайты для туризма',
-  'Удобно с телефона',
-  'Кнопка WhatsApp',
-  'Ссылка в Instagram',
-  'Понятные тексты',
-];
-
 function Marquee() {
+  const marqueeItems = useLang().t.ui.marquee;
   const row = marqueeItems.map((item) => (
     <span key={item} className="flex items-center gap-6 whitespace-nowrap">
       {item}
@@ -311,15 +310,18 @@ function useReveal() {
 
 export default function App() {
   useReveal();
+  const { lang, t } = useLang();
+  const { hero, features, steps, contactSection } = t;
+  const ui = t.ui;
   const [menuOpen, setMenuOpen] = useState(false);
   const hasPortfolio = portfolio.length > 0;
 
   const nav = [
-    { href: '#services', label: 'Услуги' },
-    ...(hasPortfolio ? [{ href: '#portfolio', label: 'Работы' }] : []),
-    { href: '#process', label: 'Как работаем' },
-    { href: '#about', label: 'Обо мне' },
-    { href: '#contacts', label: 'Контакты' },
+    { href: '#services', label: ui.nav.services },
+    ...(hasPortfolio ? [{ href: '#portfolio', label: ui.nav.portfolio }] : []),
+    { href: '#process', label: ui.nav.process },
+    { href: '#about', label: ui.nav.about },
+    { href: '#contacts', label: ui.nav.contacts },
   ];
 
   return (
@@ -338,14 +340,17 @@ export default function App() {
             ))}
           </nav>
           <div className="flex items-center gap-2">
+            <LangSwitch />
             <ModeToggle />
-            <WhatsAppButton size="sm" label="WhatsApp" />
+            <span className="hidden sm:inline-flex">
+              <WhatsAppButton size="sm" label="WhatsApp" />
+            </span>
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
-              aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
+              aria-label={menuOpen ? ui.menuClose : ui.menuOpen}
               className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card md:hidden"
             >
               <span className="relative block h-3 w-4">
@@ -371,6 +376,9 @@ export default function App() {
                 {item.label}
               </a>
             ))}
+            <div className="pt-5">
+              <WhatsAppButton />
+            </div>
           </nav>
         )}
       </header>
@@ -386,7 +394,9 @@ export default function App() {
                 <span aria-hidden="true" className="hero-dot" />
                 <span className="sr-only">{hero.eyebrow}</span>
                 <span aria-hidden="true">
-                  Сайты для <RotatingWord words={hero.rotating} />
+                  {hero.rotatingPrefix}
+                  <RotatingWord key={lang} words={hero.rotating} />
+                  {hero.rotatingSuffix}
                 </span>
               </p>
               <h1 className="mt-6 text-[2.75rem] font-extrabold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
@@ -403,17 +413,17 @@ export default function App() {
             <div className="hero-rise hero-rise-2 relative mx-auto w-full max-w-md">
               <div aria-hidden="true" className="hero-card-glow absolute -inset-4 rounded-[2.75rem] sm:-inset-6" />
               <div className="glass relative rounded-[2rem] border border-line bg-card p-5 shadow-xl shadow-ink/5 sm:p-6">
-                <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">Выберите формат</p>
+                <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">{ui.chooseFormat}</p>
                 <ul className="mt-4 space-y-2.5">
                   {services.map((service, i) => (
-                    <li key={service.title}>
+                    <li key={i}>
                       <a
                         href={`#service-${i}`}
                         className="group flex items-center justify-between gap-4 rounded-2xl bg-surface px-4 py-3.5 transition hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
                       >
                         <span>
-                          <span className="block font-bold leading-snug">{service.title}</span>
-                          <span className="mt-0.5 block text-[15px] text-ink-muted">от {formatSom(service.price)}</span>
+                          <span className="block font-bold leading-snug">{t.services[i].title}</span>
+                          <span className="mt-0.5 block text-[15px] text-ink-muted">{ui.from(formatSom(service.price))}</span>
                         </span>
                         <span
                           aria-hidden="true"
@@ -427,13 +437,13 @@ export default function App() {
                 </ul>
                 <div className="mt-5 grid gap-2.5">
                   <a
-                    href={whatsappUrl}
+                    href={whatsappWith(t.whatsappMessage)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-3.5 font-bold text-white transition hover:bg-accent-hover"
                   >
                     <WhatsAppIcon />
-                    Написать в WhatsApp
+                    {ui.writeWhatsapp}
                   </a>
                   <a
                     href={contacts.instagramUrl}
@@ -453,75 +463,77 @@ export default function App() {
         <Marquee />
 
         {/* 2. Услуги */}
-        <Section id="services" label="Услуги" title="Какой сайт я могу сделать для вас" className="bg-card">
+        <Section id="services" label={ui.servicesLabel} title={ui.servicesTitle} className="bg-card">
           <div className="bento grid gap-5 md:grid-cols-3">
             {services.map((service, i) =>
               'wide' in service && service.wide ? null : (
-              <article key={service.title} id={`service-${i}`} className="reveal lift scroll-mt-24 flex flex-col rounded-3xl border border-line bg-canvas p-6 sm:p-8">
+              <article key={i} id={`service-${i}`} className="reveal lift scroll-mt-24 flex flex-col rounded-3xl border border-line bg-canvas p-6 sm:p-8">
                 <span className="text-sm font-bold text-accent">0{i + 1}</span>
-                <h3 className="mt-3 text-2xl font-extrabold leading-snug">{service.title}</h3>
-                <p className="mt-5 text-sm font-bold uppercase tracking-wider text-ink-muted">Кому подходит</p>
-                <p className="mt-1.5 text-[17px] leading-relaxed">{service.forWhom}</p>
-                <p className="mt-5 text-sm font-bold uppercase tracking-wider text-ink-muted">Какую задачу решает</p>
-                <p className="mt-1.5 text-[17px] leading-relaxed">{service.task}</p>
+                <h3 className="mt-3 text-2xl font-extrabold leading-snug">{t.services[i].title}</h3>
+                <p className="mt-5 text-sm font-bold uppercase tracking-wider text-ink-muted">{ui.forWhom}</p>
+                <p className="mt-1.5 text-[17px] leading-relaxed">{t.services[i].forWhom}</p>
+                <p className="mt-5 text-sm font-bold uppercase tracking-wider text-ink-muted">{ui.task}</p>
+                <p className="mt-1.5 text-[17px] leading-relaxed">{t.services[i].task}</p>
                 <div className="mt-auto pt-7">
                   <div className="border-t border-line pt-5">
-                    <p className="text-sm font-semibold text-ink-muted">Стоимость</p>
-                    <p className="mt-1 text-3xl font-extrabold">от {formatSom(service.price)}</p>
+                    <p className="text-sm font-semibold text-ink-muted">{ui.cost}</p>
+                    <p className="mt-1 text-3xl font-extrabold">{ui.from(formatSom(service.price))}</p>
                     {payment.prepaymentPercent < 100 && (
                       <p className="mt-1 text-[15px] text-ink-muted">
-                        Предоплата {payment.prepaymentPercent}% — от{' '}
-                        {formatSom(Math.round((service.price * payment.prepaymentPercent) / 100))}
+                        {ui.prepayment(
+                          payment.prepaymentPercent,
+                          formatSom(Math.round((service.price * payment.prepaymentPercent) / 100)),
+                        )}
                       </p>
                     )}
                   </div>
-                  <PrepayButton index={i} title={service.title} price={service.price} />
+                  <PrepayButton index={i} title={t.services[i].title} price={service.price} />
                 </div>
               </article>
             ))}
             {services.map((service, i) =>
               'wide' in service && service.wide ? (
-                <article key={service.title} id={`service-${i}`} className="reveal lift scroll-mt-24 rounded-3xl border border-line bg-canvas p-6 sm:p-8 md:col-span-3">
+                <article key={i} id={`service-${i}`} className="reveal lift scroll-mt-24 rounded-3xl border border-line bg-canvas p-6 sm:p-8 md:col-span-3">
                   <div className={`grid gap-6 md:items-end md:gap-10 ${'image' in service && service.image ? 'md:grid-cols-[220px_1.1fr_1.4fr_auto]' : 'md:grid-cols-[1.1fr_1.4fr_auto]'}`}>
                     {'image' in service && service.image && (
                       <img
                         src={service.image}
-                        alt={service.imageAlt}
+                        alt={t.services[i].imageAlt ?? ''}
                         loading="lazy"
                         className="aspect-[4/3] w-full rounded-2xl object-cover md:aspect-square md:self-stretch md:h-full"
                       />
                     )}
                     <div>
                       <span className="text-sm font-bold text-accent">0{i + 1}</span>
-                      <h3 className="mt-3 text-2xl font-extrabold leading-snug sm:text-3xl">{service.title}</h3>
-                      <p className="mt-5 text-sm font-bold uppercase tracking-wider text-ink-muted">Кому подходит</p>
-                      <p className="mt-1.5 text-[17px] leading-relaxed">{service.forWhom}</p>
+                      <h3 className="mt-3 text-2xl font-extrabold leading-snug sm:text-3xl">{t.services[i].title}</h3>
+                      <p className="mt-5 text-sm font-bold uppercase tracking-wider text-ink-muted">{ui.forWhom}</p>
+                      <p className="mt-1.5 text-[17px] leading-relaxed">{t.services[i].forWhom}</p>
                     </div>
                     <div>
-                      <p className="text-sm font-bold uppercase tracking-wider text-ink-muted">Какую задачу решает</p>
-                      <p className="mt-1.5 text-[17px] leading-relaxed">{service.task}</p>
+                      <p className="text-sm font-bold uppercase tracking-wider text-ink-muted">{ui.task}</p>
+                      <p className="mt-1.5 text-[17px] leading-relaxed">{t.services[i].task}</p>
                     </div>
                     <div className="border-t border-line pt-5 md:min-w-56 md:border-l md:border-t-0 md:pl-8 md:pt-0">
-                      <p className="text-sm font-semibold text-ink-muted">Стоимость</p>
-                      <p className="mt-1 text-3xl font-extrabold">от {formatSom(service.price)}</p>
-                      <PrepayButton index={i} title={service.title} price={service.price} />
+                      <p className="text-sm font-semibold text-ink-muted">{ui.cost}</p>
+                      <p className="mt-1 text-3xl font-extrabold">{ui.from(formatSom(service.price))}</p>
+                      <PrepayButton index={i} title={t.services[i].title} price={service.price} />
                     </div>
                   </div>
                 </article>
               ) : null,
             )}
             {features.map((f, i) => (
-              <div key={f.title} className={`reveal lift bento-tile bento-tile-${i} rounded-3xl p-6 sm:p-7`}>
+              <div key={i} className={`reveal lift bento-tile bento-tile-${i} rounded-3xl p-6 sm:p-7`}>
                 <p className="text-xl font-extrabold">{f.title}</p>
                 <p className="mt-2 leading-relaxed opacity-85">{f.text}</p>
               </div>
             ))}
           </div>
           <div className="mt-10 rounded-3xl border border-line bg-canvas p-6 sm:p-8">
-            <h3 className="text-2xl font-extrabold">{payment.title}</h3>
+            <h3 className="text-2xl font-extrabold">{t.paymentTitle}</h3>
             <ol className="mt-5 grid gap-4 md:grid-cols-3">
-              {payment.points.map((point, i) => (
-                <li key={point} className="flex gap-3 text-[17px] leading-relaxed">
+              {t.paymentPoints.map((point, i) => (
+                <li key={i} className="flex gap-3 text-[17px] leading-relaxed">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft font-extrabold text-accent">
                     {i + 1}
                   </span>
@@ -530,18 +542,18 @@ export default function App() {
               ))}
             </ol>
             <p className="mt-5 text-[15px] text-ink-muted">
-              Цены указаны «от»: точная стоимость зависит от объёма работы и того, какие материалы у вас уже есть.
+              {ui.priceNote}
             </p>
           </div>
           <div className="mt-5 flex flex-col items-start gap-3 rounded-3xl bg-accent-soft p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-            <p className="text-lg font-semibold">Не уверены, что выбрать? Напишите — подскажу.</p>
+            <p className="text-lg font-semibold">{ui.notSure}</p>
             <WhatsAppButton />
           </div>
         </Section>
 
         {/* 3. Портфолио — появляется автоматически, когда в content.ts есть работы */}
         {hasPortfolio && (
-          <Section id="portfolio" label="Портфолио" title="Мои работы">
+          <Section id="portfolio" label={ui.portfolioLabel} title={ui.portfolioTitle}>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {portfolio.map((item) => {
                 const card = (
@@ -552,13 +564,13 @@ export default function App() {
                       )}
                       {item.study && (
                         <span className="absolute left-3 top-3 rounded-full bg-card/95 px-3 py-1 text-xs font-bold text-ink">
-                          Учебный проект
+                          {ui.studyProject}
                         </span>
                       )}
                     </div>
                     <h3 className="mt-4 text-xl font-extrabold">{item.title}</h3>
                     <p className="mt-2 leading-relaxed text-ink-muted">{item.description}</p>
-                    {item.link && <p className="mt-3 font-semibold text-accent">Открыть сайт →</p>}
+                    {item.link && <p className="mt-3 font-semibold text-accent">{ui.openSite}</p>}
                   </>
                 );
                 return item.link ? (
@@ -576,13 +588,13 @@ export default function App() {
         {/* 4. Как проходит работа */}
         <Section
           id="process"
-          label="Как проходит работа"
-          title="Пять понятных шагов от идеи до готового сайта"
+          label={ui.processLabel}
+          title={ui.processTitle}
           className={hasPortfolio ? 'bg-card' : ''}
         >
           <ol className="grid gap-4 lg:grid-cols-5 lg:gap-5">
             {steps.map((step, i) => (
-              <li key={step.title} className="reveal lift flex gap-4 rounded-3xl border border-line bg-card p-6 lg:flex-col">
+              <li key={i} className="reveal lift flex gap-4 rounded-3xl border border-line bg-card p-6 lg:flex-col">
                 <span className="num-grad flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-extrabold text-white">
                   {i + 1}
                 </span>
@@ -598,8 +610,8 @@ export default function App() {
         {/* 5. Обо мне */}
         <Section
           id="about"
-          label="Обо мне"
-          title="Делаю сайты, которые понятны вашим клиентам"
+          label={ui.aboutLabel}
+          title={ui.aboutTitle}
           className={hasPortfolio ? '' : 'bg-card'}
         >
           <div className="grid gap-10 lg:grid-cols-[340px_1fr] lg:gap-16">
@@ -607,7 +619,7 @@ export default function App() {
               {about.photo && (
                 <figure className="relative">
                   <div className="relative overflow-hidden">
-                    <img src={about.photo} alt={about.photoAlt} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+                    <img src={about.photo} alt={t.about.photoAlt} loading="lazy" className="aspect-[4/5] w-full object-cover" />
                     {about.photoCaption && <div aria-hidden="true" className="bts-shade absolute inset-0" />}
                     {about.photoCaption && (
                       <figcaption className="absolute inset-x-0 bottom-0 p-4 text-[15px] font-semibold leading-snug text-white">
@@ -624,7 +636,7 @@ export default function App() {
                   </div>
                   <div>
                     <p className="text-2xl font-extrabold">{about.name}</p>
-                    <p className="mt-1 text-ink-muted">Создаю сайты для бизнеса</p>
+                    <p className="mt-1 text-ink-muted">{t.about.tagline}</p>
                     <a
                       href={contacts.instagramUrl}
                       target="_blank"
@@ -640,17 +652,17 @@ export default function App() {
             </div>
             <div>
               <div className="space-y-5 text-lg leading-relaxed sm:text-xl">
-                {about.paragraphs.map((p) => (
-                  <p key={p}>{p}</p>
+                {t.about.paragraphs.map((p, i) => (
+                  <p key={i}>{p}</p>
                 ))}
               </div>
-              <p className="mt-10 text-sm font-bold uppercase tracking-wider text-ink-muted">{about.extrasTitle}</p>
+              <p className="mt-10 text-sm font-bold uppercase tracking-wider text-ink-muted">{t.about.extrasTitle}</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                {about.extras.map((extra) => (
-                  <div key={extra.title} className="lift flex flex-col overflow-hidden rounded-2xl bg-surface p-5">
-                    {'image' in extra && extra.image ? (
+                {t.about.extras.map((extra, i) => (
+                  <div key={i} className="lift flex flex-col overflow-hidden rounded-2xl bg-surface p-5">
+                    {about.extras[i]?.image ? (
                       <img
-                        src={extra.image}
+                        src={about.extras[i].image}
                         alt={extra.imageAlt}
                         loading="lazy"
                         className="-mx-5 -mt-5 mb-5 aspect-[16/10] w-[calc(100%+2.5rem)] max-w-none object-cover"
@@ -684,7 +696,7 @@ export default function App() {
         {/* 6. Контакты */}
         <section id="contacts" className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
           <div className="mx-auto max-w-6xl contact-bright relative overflow-hidden rounded-[2rem] bg-deep px-6 py-12 text-center text-white sm:px-12 sm:py-20">
-            <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent-light">Контакты</p>
+            <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent-light">{ui.contactsLabel}</p>
             <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-extrabold leading-tight sm:text-5xl">
               {contactSection.title}
             </h2>
@@ -698,9 +710,10 @@ export default function App() {
       </main>
 
       <PaymentNotice />
+      <ChatBot />
       {payment.provider === 'stripe-test' && (
         <p className="pb-4 text-center text-xs text-ink-muted">
-          Тестовый режим оплаты Stripe: деньги не списываются. Карта для проверки 4242 4242 4242 4242.
+          {ui.stripeNote}
         </p>
       )}
       <footer className="px-5 pb-10 text-center text-sm text-ink-muted sm:px-8">
