@@ -74,7 +74,7 @@ function InstagramLink({ className = '' }: { className?: string }) {
       href={contacts.instagramUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-6 py-3.5 font-semibold text-ink transition hover:border-ink ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full border border-line bg-card px-6 py-3.5 font-semibold text-ink transition hover:border-ink ${className}`}
     >
       <InstagramIcon />
       Instagram {contacts.instagramHandle}
@@ -164,7 +164,7 @@ function PaymentNotice() {
   return (
     <div
       role="status"
-      className={`fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-xl items-start gap-4 rounded-2xl p-5 shadow-xl sm:inset-x-auto sm:left-1/2 sm:w-full sm:-translate-x-1/2 ${ok ? 'bg-accent text-white' : 'bg-ink text-white'}`}
+      className={`fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-xl items-start gap-4 rounded-2xl p-5 shadow-xl sm:inset-x-auto sm:left-1/2 sm:w-full sm:-translate-x-1/2 ${ok ? 'bg-accent text-white' : 'bg-deep text-white'}`}
     >
       <p className="flex-1 leading-relaxed">
         {ok
@@ -213,7 +213,7 @@ export default function App() {
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white md:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card md:hidden"
             >
               <span className="relative block h-3 w-4">
                 <span
@@ -263,7 +263,7 @@ export default function App() {
             {/* Карточка-меню: услуги с ценами и быстрые кнопки связи */}
             <div className="relative mx-auto w-full max-w-md">
               <div aria-hidden="true" className="absolute -inset-4 rounded-[2.75rem] bg-accent-soft sm:-inset-6" />
-              <div className="relative rounded-[2rem] border border-line bg-white p-5 shadow-xl shadow-ink/5 sm:p-6">
+              <div className="relative rounded-[2rem] border border-line bg-card p-5 shadow-xl shadow-ink/5 sm:p-6">
                 <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">Выберите формат</p>
                 <ul className="mt-4 space-y-2.5">
                   {services.map((service, i) => (
@@ -278,7 +278,7 @@ export default function App() {
                         </span>
                         <span
                           aria-hidden="true"
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-lg text-accent transition group-hover:bg-accent group-hover:text-white"
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card text-lg text-accent transition group-hover:bg-accent group-hover:text-white"
                         >
                           →
                         </span>
@@ -312,7 +312,7 @@ export default function App() {
         </section>
 
         {/* 2. Услуги */}
-        <Section id="services" label="Услуги" title="Какой сайт я могу сделать для вас" className="bg-white">
+        <Section id="services" label="Услуги" title="Какой сайт я могу сделать для вас" className="bg-card">
           <div className="grid gap-5 md:grid-cols-3">
             {services.map((service, i) => (
               <article key={service.title} id={`service-${i}`} className="scroll-mt-24 flex flex-col rounded-3xl border border-line bg-canvas p-6 sm:p-8">
@@ -372,7 +372,7 @@ export default function App() {
                         <img src={item.image} alt={item.title} loading="lazy" className="h-full w-full object-cover" />
                       )}
                       {item.study && (
-                        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-ink">
+                        <span className="absolute left-3 top-3 rounded-full bg-card/95 px-3 py-1 text-xs font-bold text-ink">
                           Учебный проект
                         </span>
                       )}
@@ -399,11 +399,11 @@ export default function App() {
           id="process"
           label="Как проходит работа"
           title="Пять понятных шагов от идеи до готового сайта"
-          className={hasPortfolio ? 'bg-white' : ''}
+          className={hasPortfolio ? 'bg-card' : ''}
         >
           <ol className="grid gap-4 lg:grid-cols-5 lg:gap-5">
             {steps.map((step, i) => (
-              <li key={step.title} className="flex gap-4 rounded-3xl border border-line bg-white p-6 lg:flex-col">
+              <li key={step.title} className="flex gap-4 rounded-3xl border border-line bg-card p-6 lg:flex-col">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-extrabold text-white">
                   {i + 1}
                 </span>
@@ -421,7 +421,7 @@ export default function App() {
           id="about"
           label="Обо мне"
           title="Делаю сайты, которые понятны вашим клиентам"
-          className={hasPortfolio ? '' : 'bg-white'}
+          className={hasPortfolio ? '' : 'bg-card'}
         >
           <div className="grid gap-10 lg:grid-cols-[340px_1fr] lg:gap-16">
             <div className="overflow-hidden rounded-3xl border border-line bg-canvas">
@@ -469,7 +469,7 @@ export default function App() {
 
         {/* 6. Контакты */}
         <section id="contacts" className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
-          <div className="mx-auto max-w-6xl rounded-[2rem] bg-ink px-6 py-12 text-center text-white sm:px-12 sm:py-20">
+          <div className="mx-auto max-w-6xl rounded-[2rem] bg-deep px-6 py-12 text-center text-white sm:px-12 sm:py-20">
             <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent-light">Контакты</p>
             <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-extrabold leading-tight sm:text-5xl">
               {contactSection.title}

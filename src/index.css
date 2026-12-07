@@ -12,6 +12,61 @@
   --color-accent-hover: #17543F;
   --color-accent-soft: #DDEBE4;
   --color-accent-light: #8FD3B6;
+  --color-card: #FFFFFF;         /* фон белых блоков */
+  --color-deep: #1E2321;         /* фон тёмного блока «Контакты» */
+  --font-display: var(--font-sans); /* шрифт заголовков */
+}
+
+/*
+ * Варианты оформления. Чтобы включить вариант, впишите его имя в index.html:
+ * <html data-theme="dark"> (или light, warm). Без data-theme — зелёный вариант.
+ * Для просмотра можно открыть сайт с ?theme=dark в адресе.
+ */
+[data-theme="dark"] {
+  --color-ink: #F2F1EC;
+  --color-ink-muted: #A9AEA9;
+  --color-canvas: #111413;
+  --color-surface: #1C211F;
+  --color-line: #2B312E;
+  --color-accent: #C8F25C;
+  --color-accent-hover: #B5E043;
+  --color-accent-soft: #23301A;
+  --color-accent-light: #C8F25C;
+  --color-card: #161A18;
+  --color-deep: #1C211F;
+}
+[data-theme="dark"] .bg-accent { color: #111413; }
+[data-theme="dark"] .bg-accent .text-white, [data-theme="dark"] a.bg-accent { color: #111413; }
+
+[data-theme="light"] {
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Unbounded", "Inter", sans-serif;
+  --color-ink: #0E1116;
+  --color-ink-muted: #5A6170;
+  --color-canvas: #FFFFFF;
+  --color-surface: #F3F5F9;
+  --color-line: #E3E7EE;
+  --color-accent: #3355FF;
+  --color-accent-hover: #1F3FE6;
+  --color-accent-soft: #E8ECFF;
+  --color-accent-light: #9DB0FF;
+  --color-card: #F8F9FC;
+  --color-deep: #0E1116;
+}
+
+[data-theme="warm"] {
+  --font-display: "Playfair Display", Georgia, serif;
+  --color-ink: #2B211C;
+  --color-ink-muted: #75655C;
+  --color-canvas: #FBF5EE;
+  --color-surface: #F3E7DA;
+  --color-line: #EADCCB;
+  --color-accent: #B5573A;
+  --color-accent-hover: #97452C;
+  --color-accent-soft: #F6E1D6;
+  --color-accent-light: #F2B79F;
+  --color-card: #FFFDF9;
+  --color-deep: #3A2A22;
 }
 
 @layer base {
@@ -23,6 +78,7 @@
   }
 
   h1, h2, h3 {
+    font-family: var(--font-display);
     text-wrap: balance;
   }
 }
