@@ -16,7 +16,7 @@ import {
 const formatSom = (n: number) => `${n.toLocaleString('ru-RU').replace(/\u00a0|\u202f/g, ' ')} ${payment.currency}`;
 
 function prepaymentLink(serviceTitle: string, price: number) {
-  if (payment.finikPaymentUrl) return payment.finikPaymentUrl;
+  if (payment.provider === 'finik-link' && payment.finikPaymentUrl) return payment.finikPaymentUrl;
   const prepay = Math.round((price * payment.prepaymentPercent) / 100);
   return whatsappWith(
     `Здравствуйте! Хочу заказать «${serviceTitle}» (от ${formatSom(price)}). Хочу внести предоплату ${payment.prepaymentPercent}% (от ${formatSom(prepay)}) через Finik. Подскажите, пожалуйста, как оплатить?`,
@@ -103,6 +103,78 @@ function Section({
         <div className="mt-10 sm:mt-14">{children}</div>
       </div>
     </section>
+  );
+}
+
+function PrepayButton({ index, title, price }: { index: number; title: string; price: number }) {
+  const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [error, setError] = useState('');
+  const className =
+    'mt-5 inline-flex w-full items-center justify-center rounded-full border-2 border-accent px-5 py-3 font-bold text-accent transition hover:bg-accent hover:text-white disabled:opacity-60';
+  const label = `Внести предоплату ${payment.prepaymentPercent}%`;
+
+  if (payment.provider !== 'stripe-test') {
+    return (
+      <a href={prepaymentLink(title, price)} target="_blank" rel="noopener noreferrer" className={className}>
+        {label}
+      </a>
+    );
+  }
+
+  async function pay() {
+    setState('loading');
+    setError('');
+    try {
+      const r = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ service: index }),
+      });
+      const data = (await r.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!r.ok || !data.url) throw new Error(data.error || 'Не удалось открыть оплату.');
+      window.location.href = data.url;
+    } catch (e) {
+      setState('error');
+      setError(e instanceof Error ? e.message : 'Не удалось открыть оплату.');
+    }
+  }
+
+  return (
+    <>
+      <button type="button" onClick={pay} disabled={state === 'loading'} className={className}>
+        {state === 'loading' ? 'Открываю оплату…' : label}
+      </button>
+      {state === 'error' && (
+        <p role="alert" className="mt-2 text-sm text-red-700">
+          {error}{' '}
+          <a href={prepaymentLink(title, price)} target="_blank" rel="noopener noreferrer" className="underline">
+            Написать в WhatsApp
+          </a>
+        </p>
+      )}
+    </>
+  );
+}
+
+function PaymentNotice() {
+  const status = new URLSearchParams(window.location.search).get('payment');
+  const [open, setOpen] = useState(status === 'success' || status === 'cancel');
+  if (!open) return null;
+  const ok = status === 'success';
+  return (
+    <div
+      role="status"
+      className={`fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-xl items-start gap-4 rounded-2xl p-5 shadow-xl sm:inset-x-auto sm:left-1/2 sm:w-full sm:-translate-x-1/2 ${ok ? 'bg-accent text-white' : 'bg-ink text-white'}`}
+    >
+      <p className="flex-1 leading-relaxed">
+        {ok
+          ? 'Спасибо! Предоплата получена. Напишите мне в WhatsApp, чтобы обсудить детали проекта.'
+          : 'Оплата отменена. Если остались вопросы — напишите мне в WhatsApp.'}
+      </p>
+      <button type="button" onClick={() => setOpen(false)} aria-label="Закрыть" className="text-2xl leading-none">
+        ×
+      </button>
+    </div>
   );
 }
 
@@ -231,14 +303,7 @@ export default function App() {
                       {formatSom(Math.round((service.price * payment.prepaymentPercent) / 100))}
                     </p>
                   </div>
-                  <a
-                    href={prepaymentLink(service.title, service.price)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-5 inline-flex w-full items-center justify-center rounded-full border-2 border-accent px-5 py-3 font-bold text-accent transition hover:bg-accent hover:text-white"
-                  >
-                    Внести предоплату {payment.prepaymentPercent}%
-                  </a>
+                  <PrepayButton index={i} title={service.title} price={service.price} />
                 </div>
               </article>
             ))}
@@ -388,6 +453,12 @@ export default function App() {
         </section>
       </main>
 
+      <PaymentNotice />
+      {payment.provider === 'stripe-test' && (
+        <p className="pb-4 text-center text-xs text-ink-muted">
+          Тестовый режим оплаты Stripe: деньги не списываются. Карта для проверки 4242 4242 4242 4242.
+        </p>
+      )}
       <footer className="px-5 pb-10 text-center text-sm text-ink-muted sm:px-8">
         © {new Date().getFullYear()} {about.name} · {contacts.instagramHandle}
       </footer>

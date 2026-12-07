@@ -26,3 +26,14 @@
 | Ваше фото | положите в `public/` и впишите путь в `about.photo` в `src/content.ts` |
 | Цвета и шрифт | `src/index.css`, блок `@theme` |
 | Расположение блоков | `src/App.tsx` |
+
+## Тестовая оплата Stripe (sandbox)
+
+Кнопки «Внести предоплату 50%» создают тестовую оплату через Stripe Checkout (`api/checkout.ts`).
+
+1. Зарегистрируйтесь на stripe.com и включите тестовый режим (Sandbox / Test mode).
+2. В Stripe: Developers → API keys → скопируйте **Secret key** `sk_test_...`.
+3. В Vercel: проект → Settings → Environment Variables → добавьте `STRIPE_SECRET_KEY` со значением ключа → Redeploy.
+4. Для проверки используйте карту `4242 4242 4242 4242`, любой будущий срок и любой CVC.
+
+Функция принимает только тестовые ключи. Чтобы вернуть кнопки в WhatsApp, поставьте `provider: 'whatsapp'` в `src/content.ts`.

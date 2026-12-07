@@ -36,6 +36,17 @@ export function whatsappWith(message: string) {
 export const payment = {
   prepaymentPercent: 50,
   currency: 'сом',
+  /*
+   * provider — как работает кнопка «Внести предоплату»:
+   *   'whatsapp'    — открывает WhatsApp с готовым сообщением;
+   *   'finik-link'  — ведёт на finikPaymentUrl;
+   *   'stripe-test' — тестовая оплата картой через Stripe (деньги не списываются).
+   *                   Нужен ключ STRIPE_SECRET_KEY=sk_test_... в настройках Vercel.
+   */
+  provider: 'stripe-test' as 'whatsapp' | 'finik-link' | 'stripe-test',
+  // Тестовая оплата Stripe идёт в долларах: сумма в сомах делится на курс.
+  stripeCurrency: 'usd',
+  somPerUsd: 87,
   finikPaymentUrl: '',
   title: 'Как проходит оплата',
   points: [
