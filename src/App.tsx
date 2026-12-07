@@ -260,24 +260,52 @@ export default function App() {
               <p className="mt-4 text-[15px] text-ink-muted">{hero.note}</p>
             </div>
 
-            {/* Схематичный «сайт на телефоне» вместо фото */}
-            <div aria-hidden="true" className="relative mx-auto hidden w-full max-w-sm sm:block">
-              <div className="absolute -inset-6 rounded-[3rem] bg-accent-soft" />
-              <div className="relative rounded-[2.25rem] border border-line bg-white p-4 shadow-xl shadow-ink/5">
-                <div className="mx-auto mb-4 h-1.5 w-16 rounded-full bg-line" />
-                <div className="rounded-2xl bg-surface p-5">
-                  <div className="h-2.5 w-20 rounded-full bg-accent/30" />
-                  <div className="mt-4 h-5 w-4/5 rounded-full bg-ink/80" />
-                  <div className="mt-2 h-5 w-3/5 rounded-full bg-ink/80" />
-                  <div className="mt-4 h-2.5 w-full rounded-full bg-ink/10" />
-                  <div className="mt-2 h-2.5 w-11/12 rounded-full bg-ink/10" />
-                  <div className="mt-5 h-10 w-full rounded-full bg-accent" />
+            {/* Карточка-меню: услуги с ценами и быстрые кнопки связи */}
+            <div className="relative mx-auto w-full max-w-md">
+              <div aria-hidden="true" className="absolute -inset-4 rounded-[2.75rem] bg-accent-soft sm:-inset-6" />
+              <div className="relative rounded-[2rem] border border-line bg-white p-5 shadow-xl shadow-ink/5 sm:p-6">
+                <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">Выберите формат</p>
+                <ul className="mt-4 space-y-2.5">
+                  {services.map((service, i) => (
+                    <li key={service.title}>
+                      <a
+                        href={`#service-${i}`}
+                        className="group flex items-center justify-between gap-4 rounded-2xl bg-surface px-4 py-3.5 transition hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
+                      >
+                        <span>
+                          <span className="block font-bold leading-snug">{service.title}</span>
+                          <span className="mt-0.5 block text-[15px] text-ink-muted">от {formatSom(service.price)}</span>
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-lg text-accent transition group-hover:bg-accent group-hover:text-white"
+                        >
+                          →
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-5 grid gap-2.5">
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-3.5 font-bold text-white transition hover:bg-accent-hover"
+                  >
+                    <WhatsAppIcon />
+                    Написать в WhatsApp
+                  </a>
+                  <a
+                    href={contacts.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-line px-5 py-3 font-semibold transition hover:border-ink"
+                  >
+                    <InstagramIcon />
+                    {contacts.instagramHandle}
+                  </a>
                 </div>
-                <div className="mt-3 grid grid-cols-2 gap-3">
-                  <div className="h-20 rounded-2xl bg-surface" />
-                  <div className="h-20 rounded-2xl bg-surface" />
-                </div>
-                <div className="mt-3 h-14 rounded-2xl bg-surface" />
               </div>
             </div>
           </div>
@@ -287,7 +315,7 @@ export default function App() {
         <Section id="services" label="Услуги" title="Какой сайт я могу сделать для вас" className="bg-white">
           <div className="grid gap-5 md:grid-cols-3">
             {services.map((service, i) => (
-              <article key={service.title} className="flex flex-col rounded-3xl border border-line bg-canvas p-6 sm:p-8">
+              <article key={service.title} id={`service-${i}`} className="scroll-mt-24 flex flex-col rounded-3xl border border-line bg-canvas p-6 sm:p-8">
                 <span className="text-sm font-bold text-accent">0{i + 1}</span>
                 <h3 className="mt-3 text-2xl font-extrabold leading-snug">{service.title}</h3>
                 <p className="mt-5 text-sm font-bold uppercase tracking-wider text-ink-muted">Кому подходит</p>
