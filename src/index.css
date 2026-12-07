@@ -21,7 +21,7 @@
 
 /*
  * Варианты оформления. Чтобы включить вариант, впишите его имя в index.html:
- * <html data-theme="burgundy"> (сейчас) или dark, light, warm, lavender, mono, ocean, blush.
+ * <html data-theme="sunset"> (сейчас, цвета из Instagram), burgundy, или dark, light, warm, lavender, mono, ocean, blush.
  * Без data-theme (или ?theme=green) — зелёный вариант.
  * Для просмотра можно открыть сайт с ?theme=dark в адресе.
  */
@@ -286,6 +286,47 @@
   --color-accent-2: #E0557A;
 }
 [data-mode="dark"] { color-scheme: dark; }
+
+/* Закат: палитра из Instagram @kasi_sarlbk — ночное небо, персиковый закат, сливочный свет */
+[data-theme="sunset"] {
+  --font-display: "Playfair Display", Georgia, serif;
+  --color-ink: #141B2E;
+  --color-ink-muted: #5E6478;
+  --color-canvas: #FBF6EF;
+  --color-surface: #F3EADF;
+  --color-line: #E6DCCF;
+  --color-accent: #2B3C66;
+  --color-accent-hover: #1F2D52;
+  --color-accent-soft: #E4E8F2;
+  --color-accent-light: #A6B3C9;
+  --color-card: #FFFDF9;
+  --color-deep: #111833;
+  --color-accent-2: #D99A84;
+  --color-highlight: #F8E9B2;
+  --color-highlight-2: #FBC397;
+}
+[data-theme="sunset"][data-mode="dark"] {
+  --color-ink: #F4EEE6;
+  --color-ink-muted: #A9AFC0;
+  --color-canvas: #0C1014;
+  --color-surface: #161C2D;
+  --color-line: #252C40;
+  --color-accent: #F2B08C;
+  --color-accent-hover: #FBC397;
+  --color-accent-soft: #2A2630;
+  --color-accent-light: #FBC397;
+  --color-card: #121725;
+  --color-deep: #0F172F;
+  --color-accent-2: #C98A7A;
+}
+[data-theme="sunset"][data-mode="dark"] a.bg-accent,
+[data-theme="sunset"][data-mode="dark"] .bg-accent { color: #141B2E; }
+[data-theme="sunset"][data-mode="dark"] .hero-bright {
+  background:
+    radial-gradient(55% 70% at 88% 12%, rgba(217,154,132,.55) 0%, transparent 65%),
+    radial-gradient(45% 60% at 0% 100%, rgba(43,60,102,.9) 0%, transparent 70%),
+    linear-gradient(140deg, #0F172F 0%, #2B3C66 100%);
+}
 
 /* Крупная типографика на первом экране */
 .hero-bright h1 { font-size: clamp(2.9rem, 8.5vw, 6.25rem); letter-spacing: -0.035em; }
