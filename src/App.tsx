@@ -482,7 +482,15 @@ export default function App() {
             {services.map((service, i) =>
               'wide' in service && service.wide ? (
                 <article key={service.title} id={`service-${i}`} className="reveal lift scroll-mt-24 rounded-3xl border border-line bg-canvas p-6 sm:p-8 md:col-span-3">
-                  <div className="grid gap-6 md:grid-cols-[1.1fr_1.4fr_auto] md:items-end md:gap-10">
+                  <div className={`grid gap-6 md:items-end md:gap-10 ${'image' in service && service.image ? 'md:grid-cols-[220px_1.1fr_1.4fr_auto]' : 'md:grid-cols-[1.1fr_1.4fr_auto]'}`}>
+                    {'image' in service && service.image && (
+                      <img
+                        src={service.image}
+                        alt={service.imageAlt}
+                        loading="lazy"
+                        className="aspect-[4/3] w-full rounded-2xl object-cover md:aspect-square md:self-stretch md:h-full"
+                      />
+                    )}
                     <div>
                       <span className="text-sm font-bold text-accent">0{i + 1}</span>
                       <h3 className="mt-3 text-2xl font-extrabold leading-snug sm:text-3xl">{service.title}</h3>
@@ -596,11 +604,12 @@ export default function App() {
         >
           <div className="grid gap-10 lg:grid-cols-[340px_1fr] lg:gap-16">
             <div className="overflow-hidden rounded-3xl border border-line bg-canvas">
-              {about.photo ? (
-                <img src={about.photo} alt={about.name} className="aspect-[4/5] w-full object-cover" />
-              ) : (
-                <div className="flex items-center gap-5 p-6 lg:flex-col lg:items-start lg:p-8">
-                  <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-accent text-4xl font-extrabold text-white lg:h-28 lg:w-28 lg:text-5xl">
+              {about.photo && (
+                <img src={about.photo} alt={about.photoAlt} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+              )}
+              {(
+                <div className="flex items-center gap-5 p-6 lg:p-7">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent text-2xl font-extrabold text-white">
                     {about.name.charAt(0)}
                   </div>
                   <div>
