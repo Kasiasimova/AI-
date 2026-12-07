@@ -602,9 +602,18 @@ export default function App() {
               <p className="mt-10 text-sm font-bold uppercase tracking-wider text-ink-muted">{about.extrasTitle}</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {about.extras.map((extra) => (
-                  <div key={extra.title} className="rounded-2xl bg-surface p-5">
+                  <div key={extra.title} className="lift flex flex-col rounded-2xl bg-surface p-5">
                     <p className="text-lg font-extrabold">{extra.title}</p>
-                    <p className="mt-1.5 leading-relaxed text-ink-muted">{extra.text}</p>
+                    <p className="mt-1.5 flex-1 leading-relaxed text-ink-muted">{extra.text}</p>
+                    <a
+                      href={whatsappWith(extra.message)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center justify-center gap-2 self-start rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      <WhatsAppIcon className="h-4 w-4" />
+                      {extra.cta}
+                    </a>
                   </div>
                 ))}
               </div>
