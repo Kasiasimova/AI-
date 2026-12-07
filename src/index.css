@@ -1,15 +1,17 @@
 @import "tailwindcss";
 
+/* Цвета и шрифты сайта. Поменяйте значение — изменится по всей странице. */
 @theme {
-  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-ink: #0B0C10;
-  --color-ink-muted: #52525B;
-  --color-canvas: #FFFFFF;
-  --color-surface: #F7F7F9;
-  --color-line: #E4E4E7;
-  --color-accent: #1D4ED8;
-  --color-accent-hover: #1E40AF;
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-ink: #1E2321;          /* основной текст */
+  --color-ink-muted: #5B625F;    /* второстепенный текст */
+  --color-canvas: #F6F4EF;       /* фон страницы */
+  --color-surface: #EEEBE4;      /* фон карточек */
+  --color-line: #E2DED5;         /* линии и рамки */
+  --color-accent: #1E6B55;       /* кнопки и акценты */
+  --color-accent-hover: #17543F;
+  --color-accent-soft: #DDEBE4;
+  --color-accent-light: #8FD3B6;
 }
 
 @layer base {
@@ -17,6 +19,7 @@
     font-family: var(--font-sans);
     color: var(--color-ink);
     background-color: var(--color-canvas);
+    -webkit-text-size-adjust: 100%;
   }
 
   h1, h2, h3 {
