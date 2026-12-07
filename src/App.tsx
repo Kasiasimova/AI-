@@ -261,6 +261,8 @@ const marqueeItems = [
   'Лендинги',
   'Сайты услуг',
   'Сайты-визитки',
+  'Интернет-магазины',
+  'Сайты для туризма',
   'Удобно с телефона',
   'Кнопка WhatsApp',
   'Ссылка в Instagram',
@@ -453,7 +455,8 @@ export default function App() {
         {/* 2. Услуги */}
         <Section id="services" label="Услуги" title="Какой сайт я могу сделать для вас" className="bg-card">
           <div className="bento grid gap-5 md:grid-cols-3">
-            {services.map((service, i) => (
+            {services.map((service, i) =>
+              'wide' in service && service.wide ? null : (
               <article key={service.title} id={`service-${i}`} className="reveal lift scroll-mt-24 flex flex-col rounded-3xl border border-line bg-canvas p-6 sm:p-8">
                 <span className="text-sm font-bold text-accent">0{i + 1}</span>
                 <h3 className="mt-3 text-2xl font-extrabold leading-snug">{service.title}</h3>
@@ -476,6 +479,37 @@ export default function App() {
                 </div>
               </article>
             ))}
+            {services.map((service, i) =>
+              'wide' in service && service.wide ? (
+                <article key={service.title} id={`service-${i}`} className="reveal lift scroll-mt-24 rounded-3xl border border-line bg-canvas p-6 sm:p-8 md:col-span-3">
+                  <div className={`grid gap-6 md:items-end md:gap-10 ${'image' in service && service.image ? 'md:grid-cols-[220px_1.1fr_1.4fr_auto]' : 'md:grid-cols-[1.1fr_1.4fr_auto]'}`}>
+                    {'image' in service && service.image && (
+                      <img
+                        src={service.image}
+                        alt={service.imageAlt}
+                        loading="lazy"
+                        className="aspect-[4/3] w-full rounded-2xl object-cover md:aspect-square md:self-stretch md:h-full"
+                      />
+                    )}
+                    <div>
+                      <span className="text-sm font-bold text-accent">0{i + 1}</span>
+                      <h3 className="mt-3 text-2xl font-extrabold leading-snug sm:text-3xl">{service.title}</h3>
+                      <p className="mt-5 text-sm font-bold uppercase tracking-wider text-ink-muted">Кому подходит</p>
+                      <p className="mt-1.5 text-[17px] leading-relaxed">{service.forWhom}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold uppercase tracking-wider text-ink-muted">Какую задачу решает</p>
+                      <p className="mt-1.5 text-[17px] leading-relaxed">{service.task}</p>
+                    </div>
+                    <div className="border-t border-line pt-5 md:min-w-56 md:border-l md:border-t-0 md:pl-8 md:pt-0">
+                      <p className="text-sm font-semibold text-ink-muted">Стоимость</p>
+                      <p className="mt-1 text-3xl font-extrabold">от {formatSom(service.price)}</p>
+                      <PrepayButton index={i} title={service.title} price={service.price} />
+                    </div>
+                  </div>
+                </article>
+              ) : null,
+            )}
             {features.map((f, i) => (
               <div key={f.title} className={`reveal lift bento-tile bento-tile-${i} rounded-3xl p-6 sm:p-7`}>
                 <p className="text-xl font-extrabold">{f.title}</p>
@@ -569,12 +603,23 @@ export default function App() {
           className={hasPortfolio ? '' : 'bg-card'}
         >
           <div className="grid gap-10 lg:grid-cols-[340px_1fr] lg:gap-16">
-            <div className="overflow-hidden rounded-3xl border border-line bg-canvas">
-              {about.photo ? (
-                <img src={about.photo} alt={about.name} className="aspect-[4/5] w-full object-cover" />
-              ) : (
-                <div className="flex items-center gap-5 p-6 lg:flex-col lg:items-start lg:p-8">
-                  <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-accent text-4xl font-extrabold text-white lg:h-28 lg:w-28 lg:text-5xl">
+            <div className="self-start overflow-hidden rounded-3xl border border-line bg-canvas">
+              {about.photo && (
+                <figure className="relative">
+                  <div className="relative overflow-hidden">
+                    <img src={about.photo} alt={about.photoAlt} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+                    {about.photoCaption && <div aria-hidden="true" className="bts-shade absolute inset-0" />}
+                    {about.photoCaption && (
+                      <figcaption className="absolute inset-x-0 bottom-0 p-4 text-[15px] font-semibold leading-snug text-white">
+                        {about.photoCaption}
+                      </figcaption>
+                    )}
+                  </div>
+                </figure>
+              )}
+              {(
+                <div className="flex items-center gap-5 p-6 lg:p-7">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent text-2xl font-extrabold text-white">
                     {about.name.charAt(0)}
                   </div>
                   <div>
@@ -602,9 +647,33 @@ export default function App() {
               <p className="mt-10 text-sm font-bold uppercase tracking-wider text-ink-muted">{about.extrasTitle}</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {about.extras.map((extra) => (
-                  <div key={extra.title} className="rounded-2xl bg-surface p-5">
+                  <div key={extra.title} className="lift flex flex-col overflow-hidden rounded-2xl bg-surface p-5">
+                    {'image' in extra && extra.image ? (
+                      <img
+                        src={extra.image}
+                        alt={extra.imageAlt}
+                        loading="lazy"
+                        className="-mx-5 -mt-5 mb-5 aspect-[16/10] w-[calc(100%+2.5rem)] max-w-none object-cover"
+                      />
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="ai-visual -mx-5 -mt-5 mb-5 flex aspect-[16/10] w-[calc(100%+2.5rem)] max-w-none items-center justify-center"
+                      >
+                        <span className="font-display text-6xl font-extrabold">AI ✦</span>
+                      </div>
+                    )}
                     <p className="text-lg font-extrabold">{extra.title}</p>
-                    <p className="mt-1.5 leading-relaxed text-ink-muted">{extra.text}</p>
+                    <p className="mt-1.5 flex-1 leading-relaxed text-ink-muted">{extra.text}</p>
+                    <a
+                      href={whatsappWith(extra.message)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center justify-center gap-2 self-start rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      <WhatsAppIcon className="h-4 w-4" />
+                      {extra.cta}
+                    </a>
                   </div>
                 ))}
               </div>
