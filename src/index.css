@@ -19,7 +19,8 @@
 
 /*
  * Варианты оформления. Чтобы включить вариант, впишите его имя в index.html:
- * <html data-theme="dark"> (или light, warm). Без data-theme — зелёный вариант.
+ * <html data-theme="burgundy"> (сейчас) или dark, light, warm, lavender, mono, ocean, blush.
+ * Без data-theme (или ?theme=green) — зелёный вариант.
  * Для просмотра можно открыть сайт с ?theme=dark в адресе.
  */
 [data-theme="dark"] {
@@ -141,4 +142,20 @@
   --color-accent-light: #F4A3BE;
   --color-card: #FFFFFF;
   --color-deep: #4A2234;
+}
+
+/* Бургунди — основной вариант сайта (включён в index.html) */
+[data-theme="burgundy"] {
+  --font-display: "Playfair Display", Georgia, serif;
+  --color-ink: #2A1418;
+  --color-ink-muted: #725A5E;
+  --color-canvas: #FAF5F1;
+  --color-surface: #F2E6E1;
+  --color-line: #E8D7D2;
+  --color-accent: #7A1F35;
+  --color-accent-hover: #621629;
+  --color-accent-soft: #F3DFE3;
+  --color-accent-light: #E3A2B2;
+  --color-card: #FFFDFB;
+  --color-deep: #4A1222;
 }
