@@ -1,1148 +1,469 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
-  AlertCircle,
-  ArrowRight,
-  ArrowUpRight,
-  Camera,
-  Check,
-  Copy,
-  Globe,
-  MessageCircle,
-  Send,
-} from 'lucide-react';
-import {
-  buildOrderSummaryText,
-  buildWhatsAppUrl,
-  formatUsd,
-  INSTAGRAM_HANDLE,
-  INSTAGRAM_URL,
-  loadCustomPhotos,
-  loadSavedOrders,
-  saveCustomPhotos,
-  saveOrders,
-  STUDIO_IMAGES,
-  WHATSAPP_DISPLAY,
-  type CaseStudy,
-  type ClientOrder,
-  type CustomPhotosMap,
-  type PhotoSlotKey,
-  type SitePackageId,
-} from './data/studio';
-import {
-  CONTENT_BY_LANG,
-  LANGUAGE_OPTIONS,
-  loadSavedLanguage,
-  saveLanguage,
-  type LanguageCode,
-} from './data/i18n';
-import { EditorialImage } from './components/EditorialImage';
-import { CaseModal } from './components/CaseModal';
-import { OrdersDrawer } from './components/OrdersDrawer';
-import { BishkekMapSection } from './components/BishkekMapSection';
-import { PhotoManagerDrawer } from './components/PhotoManagerDrawer';
-import { SiteChatBot } from './components/SiteChatBot';
+  about,
+  contactSection,
+  contacts,
+  ctaLabel,
+  hero,
+  payment,
+  portfolio,
+  services,
+  steps,
+  whatsappUrl,
+  whatsappWith,
+} from './content';
 
-export default function App() {
-  const [lang, setLang] = useState<LanguageCode>(() => loadSavedLanguage());
-  const content = CONTENT_BY_LANG[lang];
+const formatSom = (n: number) => `${n.toLocaleString('ru-RU').replace(/\u00a0|\u202f/g, ' ')} ${payment.currency}`;
 
-  const [selectedPackageId, setSelectedPackageId] = useState<SitePackageId>('landing');
-  const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>(['telegram']);
-  const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
-  const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
-
-  const [clientName, setClientName] = useState('');
-  const [contact, setContact] = useState('');
-  const [businessNiche, setBusinessNiche] = useState('');
-  const [currentLink, setCurrentLink] = useState('');
-  const [notes, setNotes] = useState('');
-  const [formError, setFormError] = useState<string | null>(null);
-
-  const [orders, setOrders] = useState<ClientOrder[]>(() => loadSavedOrders());
-  const [lastOrder, setLastOrder] = useState<ClientOrder | null>(null);
-  const [copiedOrder, setCopiedOrder] = useState(false);
-  const [isOrdersDrawerOpen, setIsOrdersDrawerOpen] = useState(false);
-  const [customPhotos, setCustomPhotos] = useState<CustomPhotosMap>(() =>
-    loadCustomPhotos()
+function prepaymentLink(serviceTitle: string, price: number) {
+  if (payment.provider === 'finik-link' && payment.finikPaymentUrl) return payment.finikPaymentUrl;
+  const prepay = Math.round((price * payment.prepaymentPercent) / 100);
+  return whatsappWith(
+    `Здравствуйте! Хочу заказать «${serviceTitle}» (от ${formatSom(price)}). ${payment.prepaymentPercent >= 100 ? '' : `Хочу внести предоплату ${payment.prepaymentPercent}% (от ${formatSom(prepay)}). `}Подскажите, пожалуйста, как оплатить?`,
   );
-  const [photoStorageWarning, setPhotoStorageWarning] = useState<string | null>(null);
-  const [isPhotoDrawerOpen, setIsPhotoDrawerOpen] = useState(false);
-  const [isChatOpen, setIsChatOpen] = useState(false);
+}
 
-  useEffect(() => {
-    const onQuotaExceeded = () => setMapsQuotaExceeded(true);
-    window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
-    return () => window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
-  }, []);
-
-  useEffect(() => {
-    const meta = LANGUAGE_OPTIONS.find((opt) => opt.code === lang);
-    document.documentElement.lang = meta?.htmlLang ?? 'ru';
-    document.title = content.pageTitle;
-    saveLanguage(lang);
-  }, [lang, content.pageTitle]);
-
-  const handleSelectLanguage = (nextLang: LanguageCode) => {
-    setLang(nextLang);
-    setFormError(null);
-  };
-
-  const activePackage = useMemo(
-    () =>
-      content.packages.find((pkg) => pkg.id === selectedPackageId) ??
-      content.packages[0],
-    [content.packages, selectedPackageId]
+function WhatsAppIcon({ className = 'h-5 w-5' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91A9.86 9.86 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.23-8.24 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.56-1.35-.76-1.84-.2-.48-.41-.42-.56-.43h-.48a.92.92 0 0 0-.66.31c-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.6.19 1.14.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.14-1.18-.06-.11-.22-.17-.47-.29Z" />
+    </svg>
   );
+}
 
-  const selectedAddons = useMemo(
-    () => content.addons.filter((addon) => selectedAddonIds.includes(addon.id)),
-    [content.addons, selectedAddonIds]
+function InstagramIcon({ className = 'h-5 w-5' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
+    </svg>
   );
+}
 
-  const estimate = useMemo(() => {
-    const addonsPrice = selectedAddons.reduce((sum, item) => sum + item.priceUsd, 0);
-    const daysDelta = selectedAddons.reduce((sum, item) => sum + item.extraDays, 0);
-    const totalPrice = activePackage.basePriceUsd + addonsPrice;
-    const minDays = Math.max(4, activePackage.baseDaysMin + daysDelta);
-    const maxDays = Math.max(minDays + 2, activePackage.baseDaysMax + daysDelta);
+function WhatsAppButton({ size = 'lg', label = ctaLabel }: { size?: 'lg' | 'sm'; label?: string }) {
+  const sizing =
+    size === 'lg'
+      ? 'w-full sm:w-auto px-7 py-4 text-base sm:text-lg'
+      : 'px-4 py-2.5 text-sm';
+  return (
+    <a
+      href={whatsappUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`inline-flex items-center justify-center gap-2.5 rounded-full bg-accent font-bold text-white shadow-sm transition hover:bg-accent-hover focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent ${sizing}`}
+    >
+      <WhatsAppIcon className={size === 'lg' ? 'h-6 w-6' : 'h-5 w-5'} />
+      {label}
+    </a>
+  );
+}
 
-    return {
-      totalPrice,
-      daysLabel: `${minDays}–${maxDays} ${content.servicesSection.daysUnit}`,
-    };
-  }, [activePackage, selectedAddons, content.servicesSection.daysUnit]);
+function InstagramLink({ className = '' }: { className?: string }) {
+  return (
+    <a
+      href={contacts.instagramUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-6 py-3.5 font-semibold text-ink transition hover:border-ink ${className}`}
+    >
+      <InstagramIcon />
+      Instagram {contacts.instagramHandle}
+    </a>
+  );
+}
 
-  const toggleAddon = (id: string) => {
-    setSelectedAddonIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+function Section({
+  id,
+  label,
+  title,
+  children,
+  className = '',
+}: {
+  id: string;
+  label: string;
+  title: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section id={id} className={`scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24 ${className}`}>
+      <div className="mx-auto max-w-6xl">
+        <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">{label}</p>
+        <h2 className="mt-3 max-w-3xl text-3xl font-extrabold leading-tight sm:text-5xl">{title}</h2>
+        <div className="mt-10 sm:mt-14">{children}</div>
+      </div>
+    </section>
+  );
+}
+
+function PrepayButton({ index, title, price }: { index: number; title: string; price: number }) {
+  const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [error, setError] = useState('');
+  const className =
+    'mt-5 inline-flex w-full items-center justify-center rounded-full border-2 border-accent px-5 py-3 font-bold text-accent transition hover:bg-accent hover:text-white disabled:opacity-60';
+  const label = payment.prepaymentPercent >= 100 ? 'Оплатить' : `Внести предоплату ${payment.prepaymentPercent}%`;
+
+  if (payment.provider !== 'stripe-test') {
+    return (
+      <a href={prepaymentLink(title, price)} target="_blank" rel="noopener noreferrer" className={className}>
+        {label}
+      </a>
     );
-  };
+  }
 
-  const scrollToOrderWithPackage = (packageId: SitePackageId, prefillNote?: string) => {
-    setSelectedPackageId(packageId);
-    setLastOrder(null);
-    if (prefillNote) {
-      setNotes(prefillNote);
-    }
-    const orderSection = document.getElementById('order');
-    if (orderSection) {
-      orderSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-  const handleSubmitOrder = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmedName = clientName.trim();
-    const trimmedContact = contact.trim();
-    const trimmedNiche = businessNiche.trim();
-
-    if (!trimmedName) {
-      setFormError(content.orderSection.errName);
-      return;
-    }
-
-    if (trimmedContact.length < 4) {
-      setFormError(content.orderSection.errContact);
-      return;
-    }
-
-    if (!trimmedNiche) {
-      setFormError(content.orderSection.errNiche);
-      return;
-    }
-
-    setFormError(null);
-
-    const now = new Date();
-    const orderNumber = `KS-${String(now.getHours()).padStart(2, '0')}${String(
-      now.getMinutes()
-    ).padStart(2, '0')}-${Math.floor(100 + Math.random() * 900)}`;
-
-    const locale = lang === 'en' ? 'en-US' : 'ru-RU';
-    const createdAt = now.toLocaleString(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-
-    const newOrder: ClientOrder = {
-      id: orderNumber,
-      createdAt,
-      status: 'Новая',
-      clientName: trimmedName,
-      contact: trimmedContact,
-      businessNiche: trimmedNiche,
-      currentLink: currentLink.trim(),
-      packageId: activePackage.id,
-      packageTitle: activePackage.shortName,
-      addonTitles: selectedAddons.map((a) => a.title),
-      estimatedPriceUsd: estimate.totalPrice,
-      estimatedDaysLabel: estimate.daysLabel,
-      notes: notes.trim(),
-    };
-
-    const nextOrders = [newOrder, ...orders];
-    setOrders(nextOrders);
-    saveOrders(nextOrders);
-    setLastOrder(newOrder);
-    setCopiedOrder(false);
-  };
-
-  const handleCopyLastOrder = async () => {
-    if (!lastOrder) return;
+  async function pay() {
+    setState('loading');
+    setError('');
     try {
-      await navigator.clipboard.writeText(
-        buildOrderSummaryText(lastOrder, content.orderSection)
-      );
-      setCopiedOrder(true);
-      window.setTimeout(() => setCopiedOrder(false), 2200);
-    } catch {
-      setCopiedOrder(false);
+      const r = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ service: index }),
+      });
+      const data = (await r.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!r.ok || !data.url) throw new Error(data.error || 'Не удалось открыть оплату.');
+      window.location.href = data.url;
+    } catch (e) {
+      setState('error');
+      setError(e instanceof Error ? e.message : 'Не удалось открыть оплату.');
     }
-  };
-
-  const handleUpdateOrderStatus = (id: string, status: ClientOrder['status']) => {
-    const next = orders.map((order) =>
-      order.id === id ? { ...order, status } : order
-    );
-    setOrders(next);
-    saveOrders(next);
-  };
-
-  const handleDeleteOrder = (id: string) => {
-    const next = orders.filter((order) => order.id !== id);
-    setOrders(next);
-    saveOrders(next);
-  };
-
-  const handleBotOrderCreated = (newOrder: ClientOrder) => {
-    const nextOrders = [newOrder, ...orders];
-    setOrders(nextOrders);
-    saveOrders(nextOrders);
-  };
-
-  const handleUpdatePhoto = (slot: PhotoSlotKey, dataUrl: string) => {
-    const next: CustomPhotosMap = { ...customPhotos, [slot]: dataUrl };
-    setCustomPhotos(next);
-    const saved = saveCustomPhotos(next);
-    setPhotoStorageWarning(saved ? null : content.photoDrawer.storageWarning);
-  };
-
-  const handleResetPhotoSlot = (slot: PhotoSlotKey) => {
-    const next: CustomPhotosMap = { ...customPhotos };
-    delete next[slot];
-    setCustomPhotos(next);
-    saveCustomPhotos(next);
-    setPhotoStorageWarning(null);
-  };
-
-  const handleResetAllPhotos = () => {
-    setCustomPhotos({});
-    saveCustomPhotos({});
-    setPhotoStorageWarning(null);
-  };
-
-  const resolvedCases: CaseStudy[] = useMemo(
-    () =>
-      content.cases.map((item) => ({
-        ...item,
-        image: customPhotos[item.id as PhotoSlotKey] || item.image,
-      })),
-    [content.cases, customPhotos]
-  );
-
-  const activeCase = useMemo(
-    () => resolvedCases.find((item) => item.id === activeCaseId) ?? null,
-    [resolvedCases, activeCaseId]
-  );
+  }
 
   return (
-    <div className="min-h-screen bg-white text-[#0B0C10]">
-      {mapsQuotaExceeded && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
-          <span>
-            Google Maps Platform quota reached. If you are the app owner, visit{' '}
-            <a
-              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline font-semibold text-amber-950 hover:text-amber-800"
-            >
-              maps developer site
-            </a>{' '}
-            for instructions to update your account.
-          </span>
-        </div>
+    <>
+      <button type="button" onClick={pay} disabled={state === 'loading'} className={className}>
+        {state === 'loading' ? 'Открываю оплату…' : label}
+      </button>
+      {state === 'error' && (
+        <p role="alert" className="mt-2 text-sm text-red-700">
+          {error}{' '}
+          <a href={prepaymentLink(title, price)} target="_blank" rel="noopener noreferrer" className="underline">
+            Написать в WhatsApp
+          </a>
+        </p>
       )}
+    </>
+  );
+}
 
-      {/* Top Navigation — Strict 3-Zone Contract */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-[#E4E4E7]">
-        <div className="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between gap-8">
-          <a
-            href="#top"
-            className="text-lg font-extrabold tracking-tight text-[#0B0C10] whitespace-nowrap shrink-0"
-          >
-            Kasi Sarlbk
+function PaymentNotice() {
+  const status = new URLSearchParams(window.location.search).get('payment');
+  const [open, setOpen] = useState(status === 'success' || status === 'cancel');
+  if (!open) return null;
+  const ok = status === 'success';
+  return (
+    <div
+      role="status"
+      className={`fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-xl items-start gap-4 rounded-2xl p-5 shadow-xl sm:inset-x-auto sm:left-1/2 sm:w-full sm:-translate-x-1/2 ${ok ? 'bg-accent text-white' : 'bg-ink text-white'}`}
+    >
+      <p className="flex-1 leading-relaxed">
+        {ok
+          ? 'Спасибо! Оплата получена. Напишите мне в WhatsApp, чтобы обсудить детали проекта.'
+          : 'Оплата отменена. Если остались вопросы — напишите мне в WhatsApp.'}
+      </p>
+      <button type="button" onClick={() => setOpen(false)} aria-label="Закрыть" className="text-2xl leading-none">
+        ×
+      </button>
+    </div>
+  );
+}
+
+export default function App() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const hasPortfolio = portfolio.length > 0;
+
+  const nav = [
+    { href: '#services', label: 'Услуги' },
+    ...(hasPortfolio ? [{ href: '#portfolio', label: 'Работы' }] : []),
+    { href: '#process', label: 'Как работаем' },
+    { href: '#about', label: 'Обо мне' },
+    { href: '#contacts', label: 'Контакты' },
+  ];
+
+  return (
+    <div className="min-h-screen bg-canvas text-ink">
+      {/* Шапка */}
+      <header className="sticky top-0 z-30 border-b border-line/70 bg-canvas/90 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+          <a href="#top" className="text-lg font-extrabold tracking-tight">
+            {contacts.instagramHandle.replace('@', '')}
           </a>
-
-          <nav
-            aria-label={content.nav.ariaLabel}
-            className="hidden md:flex items-center gap-8 text-sm font-medium text-[#52525B]"
-          >
-            <a
-              href="#services"
-              className="hover:text-[#0B0C10] underline-offset-4 hover:underline transition-colors duration-150 whitespace-nowrap shrink-0"
-            >
-              {content.nav.services}
-            </a>
-            <a
-              href="#cases"
-              className="hover:text-[#0B0C10] underline-offset-4 hover:underline transition-colors duration-150 whitespace-nowrap shrink-0"
-            >
-              {content.nav.cases}
-            </a>
-            <a
-              href="#order"
-              className="hover:text-[#0B0C10] underline-offset-4 hover:underline transition-colors duration-150 whitespace-nowrap shrink-0"
-            >
-              {content.nav.order}
-            </a>
-            <a
-              href="#location"
-              className="hover:text-[#0B0C10] underline-offset-4 hover:underline transition-colors duration-150 whitespace-nowrap shrink-0"
-            >
-              {content.nav.location}
-            </a>
+          <nav className="hidden items-center gap-7 text-[15px] font-semibold text-ink-muted md:flex">
+            {nav.map((item) => (
+              <a key={item.href} href={item.href} className="transition hover:text-ink">
+                {item.label}
+              </a>
+            ))}
           </nav>
-
-          <a
-            href="#order"
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
-          >
-            {content.nav.cta}
-          </a>
+          <div className="flex items-center gap-2">
+            <WhatsAppButton size="sm" label="WhatsApp" />
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white md:hidden"
+            >
+              <span className="relative block h-3 w-4">
+                <span
+                  className={`absolute left-0 top-0 h-0.5 w-4 bg-ink transition ${menuOpen ? 'translate-y-[5px] rotate-45' : ''}`}
+                />
+                <span
+                  className={`absolute bottom-0 left-0 h-0.5 w-4 bg-ink transition ${menuOpen ? '-translate-y-[5px] -rotate-45' : ''}`}
+                />
+              </span>
+            </button>
+          </div>
         </div>
+        {menuOpen && (
+          <nav id="mobile-menu" className="border-t border-line bg-canvas px-5 pb-5 md:hidden">
+            {nav.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setMenuOpen(false)}
+                className="block border-b border-line/70 py-4 text-lg font-semibold"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        )}
       </header>
 
       <main id="top">
-        {/* Hero Section: Proposition + Segmented Language Switcher */}
-        <section className="max-w-[1200px] mx-auto px-6 pt-8 pb-16 lg:pt-12 lg:pb-24">
-          {/* Interactive Language Bar (RU / KG / EN) */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-8 mb-8 border-b border-[#E4E4E7]">
-            <p className="text-sm font-medium text-[#52525B]">{content.hero.kicker}</p>
-
-            <div
-              role="group"
-              aria-label={content.languageSwitcherLabel}
-              className="inline-flex items-center gap-1 p-1 bg-[#F7F7F9] border border-[#E4E4E7] rounded-lg"
-            >
-              <Globe
-                className="w-3.5 h-3.5 text-[#52525B] ml-2 mr-1 shrink-0"
-                aria-hidden="true"
-              />
-              {LANGUAGE_OPTIONS.map((option) => {
-                const isActive = option.code === lang;
-                return (
-                  <button
-                    key={option.code}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => handleSelectLanguage(option.code)}
-                    className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
-                      isActive
-                        ? 'bg-white text-[#0B0C10] shadow-xs'
-                        : 'text-[#52525B] hover:text-[#0B0C10]'
-                    }`}
-                  >
-                    {option.nativeName}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-            <div className="lg:col-span-6 flex flex-col justify-between gap-10 py-1">
-              <div className="space-y-6">
-                <h1 className="text-[clamp(2.2rem,4vw,3.45rem)] font-extrabold leading-[1.08] tracking-tight text-[#0B0C10]">
-                  {content.hero.headline}
-                </h1>
-
-                <p className="text-base leading-[1.65] text-[#52525B] max-w-[56ch]">
-                  {content.hero.lead}
-                </p>
-              </div>
-
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center gap-3">
-                  <a
-                    href="#order"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
-                  >
-                    <span>{content.hero.primaryCta}</span>
-                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  </a>
-
-                  <a
-                    href={buildWhatsAppUrl(content.hero.whatsappGreeting)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg border border-[#E4E4E7] bg-white text-sm font-semibold text-[#0B0C10] hover:bg-[#F7F7F9] transition-colors duration-150 whitespace-nowrap shrink-0"
-                  >
-                    <MessageCircle
-                      className="w-4 h-4 text-[#1D4ED8] shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span>{content.hero.whatsappCta}</span>
-                  </a>
-                </div>
-
-                <p className="text-xs text-[#52525B]">
-                  {content.hero.instagramNotePrefix}{' '}
-                  <a
-                    href={INSTAGRAM_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#0B0C10] hover:text-[#1D4ED8] underline underline-offset-2"
-                  >
-                    {INSTAGRAM_HANDLE}
-                  </a>
-                </p>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6">
-              <div className="relative h-full min-h-[320px] sm:min-h-[400px] lg:min-h-[460px] rounded-2xl overflow-hidden bg-[#F7F7F9]">
-                <EditorialImage
-                  src={customPhotos.hero || STUDIO_IMAGES.hero}
-                  alt={content.hero.imageAlt}
-                  title="Kasi Sarlbk Web Studio"
-                  loading="eager"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-6 pt-16 pb-5 flex flex-wrap items-end justify-between gap-3">
-                  <p className="text-xs font-medium text-white/95 max-w-[38ch]">
-                    {content.hero.imageCaption}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setIsPhotoDrawerOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/95 text-[#0B0C10] text-xs font-semibold hover:bg-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <Camera className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>{content.hero.replacePhotoBtn}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 4-Column Proof Strip — Full Width Below Hero Split */}
-          <div className="mt-14 pt-8 border-t border-[#E4E4E7] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {content.heroMetrics.map((item) => (
-              <div key={item.id} className="space-y-1.5">
-                <p className="font-mono text-2xl font-medium text-[#0B0C10] tabular-nums">
-                  {item.value}
-                </p>
-                <p className="text-sm font-semibold text-[#0B0C10]">{item.label}</p>
-                <p className="text-xs leading-relaxed text-[#52525B]">{item.detail}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Core Services & Formats — Asymmetric Bento Grid */}
-        <section
-          id="services"
-          className="border-t border-[#E4E4E7] bg-[#F7F7F9] py-20 lg:py-28"
-        >
-          <div className="max-w-[1200px] mx-auto px-6">
-            <div className="max-w-2xl space-y-3 mb-12">
-              <p className="text-xs font-semibold text-[#52525B]">
-                {content.servicesSection.kicker}
+        {/* 1. Первый экран */}
+        <section className="px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.25fr_1fr]">
+            <div>
+              <p className="inline-flex rounded-full bg-accent-soft px-4 py-1.5 text-sm font-bold text-accent">
+                {hero.eyebrow}
               </p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B0C10]">
-                {content.servicesSection.title}
-              </h2>
-              <p className="text-sm sm:text-base leading-relaxed text-[#52525B]">
-                {content.servicesSection.subtitle}
-              </p>
+              <h1 className="mt-6 text-[2.75rem] font-extrabold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+                {hero.title}
+              </h1>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-muted sm:text-xl">{hero.text}</p>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <WhatsAppButton />
+              </div>
+              <p className="mt-4 text-[15px] text-ink-muted">{hero.note}</p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              {content.packages.map((pkg, index) => {
-                const spanClass =
-                  index === 0
-                    ? 'lg:col-span-6'
-                    : index === 1
-                    ? 'lg:col-span-6'
-                    : 'lg:col-span-4';
-
-                const priceDisplay =
-                  lang === 'kg'
-                    ? `${formatUsd(pkg.basePriceUsd)} ${content.servicesSection.fromPrefix}`
-                    : `${content.servicesSection.fromPrefix} ${formatUsd(pkg.basePriceUsd)}`;
-
-                return (
-                  <article
-                    key={pkg.id}
-                    className={`${spanClass} bg-white rounded-2xl border border-[#E4E4E7] p-6 sm:p-8 flex flex-col justify-between gap-8`}
-                  >
-                    <div className="space-y-5">
-                      <div className="flex flex-wrap items-baseline justify-between gap-3">
-                        <div className="flex items-baseline gap-2.5 text-xs text-[#52525B]">
-                          <span className="font-mono font-medium text-[#0B0C10] tabular-nums">
-                            {pkg.number}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span>{pkg.audience}</span>
-                        </div>
-                        <span className="font-mono text-xs text-[#52525B] tabular-nums whitespace-nowrap">
-                          {pkg.baseDaysMin}–{pkg.baseDaysMax} {content.servicesSection.daysUnit}
-                        </span>
-                      </div>
-
-                      <div className="space-y-2.5">
-                        <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-[#0B0C10]">
-                          {pkg.title}
-                        </h3>
-                        <p className="text-sm leading-relaxed text-[#52525B]">
-                          {pkg.summary}
-                        </p>
-                      </div>
-
-                      <ul className="space-y-2 pt-2 border-t border-[#E4E4E7] text-sm text-[#0B0C10]">
-                        {pkg.includes.map((point) => (
-                          <li key={point} className="flex items-start gap-2.5">
-                            <span
-                              aria-hidden="true"
-                              className="text-[#1D4ED8] font-bold leading-5"
-                            >
-                              —
-                            </span>
-                            <span className="leading-relaxed">{point}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="pt-5 border-t border-[#E4E4E7] flex flex-wrap items-center justify-between gap-4">
-                      <div>
-                        <p className="text-xs text-[#71717A]">
-                          {content.servicesSection.startPriceLabel}
-                        </p>
-                        <p className="font-mono text-2xl font-medium text-[#0B0C10] tabular-nums">
-                          {priceDisplay}
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        {pkg.id === 'chatbot' && (
-                          <button
-                            type="button"
-                            onClick={() => setIsChatOpen(true)}
-                            className="inline-flex items-center justify-center px-4 py-3 rounded-lg border border-[#E4E4E7] bg-white text-xs font-semibold text-[#0B0C10] hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors duration-150 whitespace-nowrap cursor-pointer"
-                          >
-                            {content.chatBot.testInlineBtn}
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => scrollToOrderWithPackage(pkg.id)}
-                          className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg text-sm font-semibold transition-colors duration-150 whitespace-nowrap cursor-pointer ${
-                            pkg.featured
-                              ? 'bg-[#1D4ED8] text-white hover:bg-[#1E40AF]'
-                              : 'bg-[#0B0C10] text-white hover:bg-[#1D4ED8]'
-                          }`}
-                        >
-                          <span>{content.servicesSection.selectBtn}</span>
-                          <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
+            {/* Схематичный «сайт на телефоне» вместо фото */}
+            <div aria-hidden="true" className="relative mx-auto hidden w-full max-w-sm sm:block">
+              <div className="absolute -inset-6 rounded-[3rem] bg-accent-soft" />
+              <div className="relative rounded-[2.25rem] border border-line bg-white p-4 shadow-xl shadow-ink/5">
+                <div className="mx-auto mb-4 h-1.5 w-16 rounded-full bg-line" />
+                <div className="rounded-2xl bg-surface p-5">
+                  <div className="h-2.5 w-20 rounded-full bg-accent/30" />
+                  <div className="mt-4 h-5 w-4/5 rounded-full bg-ink/80" />
+                  <div className="mt-2 h-5 w-3/5 rounded-full bg-ink/80" />
+                  <div className="mt-4 h-2.5 w-full rounded-full bg-ink/10" />
+                  <div className="mt-2 h-2.5 w-11/12 rounded-full bg-ink/10" />
+                  <div className="mt-5 h-10 w-full rounded-full bg-accent" />
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <div className="h-20 rounded-2xl bg-surface" />
+                  <div className="h-20 rounded-2xl bg-surface" />
+                </div>
+                <div className="mt-3 h-14 rounded-2xl bg-surface" />
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Proof of Impact: Business Case Studies */}
-        <section id="cases" className="max-w-[1200px] mx-auto px-6 py-20 lg:py-28">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-            <div className="max-w-2xl space-y-3">
-              <p className="text-xs font-semibold text-[#52525B]">
-                {content.casesSection.kicker}
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B0C10]">
-                {content.casesSection.title}
-              </h2>
-            </div>
-
-            <a
-              href={INSTAGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0B0C10] hover:text-[#1D4ED8] transition-colors whitespace-nowrap self-start md:self-auto"
-            >
-              <span>{content.casesSection.moreInstagram}</span>
-              <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-            </a>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {resolvedCases.map((item) => (
-              <article key={item.id} className="flex flex-col">
-                <button
-                  type="button"
-                  onClick={() => setActiveCaseId(item.id)}
-                  className="group text-left flex flex-col h-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8] rounded-2xl"
-                >
-                  <div className="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#F7F7F9] border border-[#E4E4E7]">
-                    <EditorialImage
-                      src={item.image}
-                      alt={item.title}
-                      title={item.title}
-                      className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                    />
-                  </div>
-
-                  <div className="pt-5 flex-1 flex flex-col justify-between gap-4">
-                    <div className="space-y-2.5">
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#52525B]">
-                        <span>{item.clientType}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{item.timeline}</span>
-                      </div>
-
-                      <h3 className="text-xl font-bold tracking-tight text-[#0B0C10] group-hover:text-[#1D4ED8] transition-colors">
-                        {item.title}
-                      </h3>
-
-                      <p className="text-sm leading-relaxed text-[#52525B]">
-                        {item.summary}
+        {/* 2. Услуги */}
+        <Section id="services" label="Услуги" title="Какой сайт я могу сделать для вас" className="bg-white">
+          <div className="grid gap-5 md:grid-cols-3">
+            {services.map((service, i) => (
+              <article key={service.title} className="flex flex-col rounded-3xl border border-line bg-canvas p-6 sm:p-8">
+                <span className="text-sm font-bold text-accent">0{i + 1}</span>
+                <h3 className="mt-3 text-2xl font-extrabold leading-snug">{service.title}</h3>
+                <p className="mt-5 text-sm font-bold uppercase tracking-wider text-ink-muted">Кому подходит</p>
+                <p className="mt-1.5 text-[17px] leading-relaxed">{service.forWhom}</p>
+                <p className="mt-5 text-sm font-bold uppercase tracking-wider text-ink-muted">Какую задачу решает</p>
+                <p className="mt-1.5 text-[17px] leading-relaxed">{service.task}</p>
+                <div className="mt-auto pt-7">
+                  <div className="border-t border-line pt-5">
+                    <p className="text-sm font-semibold text-ink-muted">Стоимость</p>
+                    <p className="mt-1 text-3xl font-extrabold">от {formatSom(service.price)}</p>
+                    {payment.prepaymentPercent < 100 && (
+                      <p className="mt-1 text-[15px] text-ink-muted">
+                        Предоплата {payment.prepaymentPercent}% — от{' '}
+                        {formatSom(Math.round((service.price * payment.prepaymentPercent) / 100))}
                       </p>
-                    </div>
-
-                    <div className="pt-4 border-t border-[#E4E4E7] flex items-baseline justify-between gap-3">
-                      <span className="font-mono text-sm font-medium text-[#1D4ED8] tabular-nums">
-                        {item.metric}
-                      </span>
-                      <span className="text-xs font-semibold text-[#0B0C10] group-hover:text-[#1D4ED8] whitespace-nowrap">
-                        {content.casesSection.detailsBtn}
-                      </span>
-                    </div>
+                    )}
                   </div>
-                </button>
+                  <PrepayButton index={i} title={service.title} price={service.price} />
+                </div>
               </article>
             ))}
           </div>
-        </section>
-
-        {/* Process Section */}
-        <section
-          id="process"
-          className="border-t border-[#E4E4E7] bg-[#F7F7F9] py-20 lg:py-24"
-        >
-          <div className="max-w-[1200px] mx-auto px-6">
-            <div className="max-w-2xl space-y-3 mb-12">
-              <p className="text-xs font-semibold text-[#52525B]">
-                {content.processSection.kicker}
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B0C10]">
-                {content.processSection.title}
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-              {content.processSteps.map((step) => (
-                <div
-                  key={step.number}
-                  className="pt-6 border-t border-[#D4D4D8] space-y-3"
-                >
-                  <div className="flex items-center justify-between gap-3 text-xs text-[#52525B] font-mono tabular-nums">
-                    <span className="text-[#1D4ED8] font-medium">{step.number}</span>
-                    <span>{step.duration}</span>
-                  </div>
-                  <h3 className="text-lg font-bold tracking-tight text-[#0B0C10]">
-                    {step.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-[#52525B]">
-                    {step.description}
-                  </p>
-                </div>
+          <div className="mt-10 rounded-3xl border border-line bg-canvas p-6 sm:p-8">
+            <h3 className="text-2xl font-extrabold">{payment.title}</h3>
+            <ol className="mt-5 grid gap-4 md:grid-cols-3">
+              {payment.points.map((point, i) => (
+                <li key={point} className="flex gap-3 text-[17px] leading-relaxed">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft font-extrabold text-accent">
+                    {i + 1}
+                  </span>
+                  {point}
+                </li>
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Conversion Section: Interactive Cost Calculator + Order Form */}
-        <section id="order" className="max-w-[1200px] mx-auto px-6 py-20 lg:py-28">
-          <div className="max-w-2xl space-y-3 mb-12">
-            <p className="text-xs font-semibold text-[#52525B]">
-              {content.orderSection.kicker}
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B0C10]">
-              {content.orderSection.title}
-            </h2>
-            <p className="text-sm sm:text-base leading-relaxed text-[#52525B]">
-              {content.orderSection.subtitle}
+            </ol>
+            <p className="mt-5 text-[15px] text-ink-muted">
+              Цены указаны «от»: точная стоимость зависит от объёма работы и того, какие материалы у вас уже есть.
             </p>
           </div>
+          <div className="mt-5 flex flex-col items-start gap-3 rounded-3xl bg-accent-soft p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <p className="text-lg font-semibold">Не уверены, что выбрать? Напишите — подскажу.</p>
+            <WhatsAppButton />
+          </div>
+        </Section>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            {/* Left: Interactive Configurator */}
-            <div className="lg:col-span-6 space-y-8">
-              <div className="space-y-3">
-                <p className="text-xs font-semibold text-[#52525B]">
-                  {content.orderSection.step1}
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {content.packages.map((pkg) => {
-                    const isSelected = pkg.id === selectedPackageId;
-                    const compactPrice =
-                      lang === 'kg'
-                        ? `${formatUsd(pkg.basePriceUsd)} ${content.servicesSection.fromPrefix}`
-                        : `${content.servicesSection.fromPrefix} ${formatUsd(pkg.basePriceUsd)}`;
-
-                    return (
-                      <button
-                        key={pkg.id}
-                        type="button"
-                        onClick={() => setSelectedPackageId(pkg.id)}
-                        className={`text-left p-4 rounded-xl border transition-colors duration-150 cursor-pointer ${
-                          isSelected
-                            ? 'border-[#1D4ED8] bg-[#1D4ED8]/[0.04]'
-                            : 'border-[#E4E4E7] bg-white hover:border-[#A1A1AA]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-bold text-[#0B0C10]">
-                            {pkg.shortName}
-                          </span>
-                          <span className="font-mono text-xs font-medium text-[#1D4ED8] tabular-nums whitespace-nowrap">
-                            {compactPrice}
-                          </span>
-                        </div>
-                        <p className="text-xs text-[#52525B] mt-1.5 tabular-nums">
-                          {content.orderSection.daysPrefix} {pkg.baseDaysMin}–{pkg.baseDaysMax}{' '}
-                          {content.servicesSection.daysUnit}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <p className="text-xs font-semibold text-[#52525B]">
-                  {content.orderSection.step2}
-                </p>
-                <div className="divide-y divide-[#E4E4E7] border border-[#E4E4E7] rounded-xl overflow-hidden bg-white">
-                  {content.addons.map((addon) => {
-                    const checked = selectedAddonIds.includes(addon.id);
-                    return (
-                      <button
-                        key={addon.id}
-                        type="button"
-                        role="checkbox"
-                        aria-checked={checked}
-                        onClick={() => toggleAddon(addon.id)}
-                        className={`w-full text-left px-4 py-4 flex items-start justify-between gap-4 transition-colors duration-150 cursor-pointer ${
-                          checked ? 'bg-[#1D4ED8]/[0.03]' : 'hover:bg-[#F7F7F9]'
-                        }`}
-                      >
-                        <div className="flex items-start gap-3 min-w-0">
-                          <span
-                            className={`mt-0.5 inline-flex items-center justify-center w-5 h-5 rounded-md border shrink-0 transition-colors ${
-                              checked
-                                ? 'bg-[#1D4ED8] border-[#1D4ED8] text-white'
-                                : 'border-[#D4D4D8] bg-white'
-                            }`}
-                          >
-                            {checked && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
-                          </span>
-                          <div className="space-y-0.5">
-                            <p className="text-sm font-semibold text-[#0B0C10]">
-                              {addon.title}
-                            </p>
-                            <p className="text-xs text-[#52525B] leading-relaxed">
-                              {addon.description}
-                            </p>
-                          </div>
-                        </div>
-                        <span className="font-mono text-xs font-medium text-[#0B0C10] tabular-nums whitespace-nowrap shrink-0 pt-0.5">
-                          +{formatUsd(addon.priceUsd)}
+        {/* 3. Портфолио — появляется автоматически, когда в content.ts есть работы */}
+        {hasPortfolio && (
+          <Section id="portfolio" label="Портфолио" title="Мои работы">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {portfolio.map((item) => {
+                const card = (
+                  <>
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface">
+                      {item.image && (
+                        <img src={item.image} alt={item.title} loading="lazy" className="h-full w-full object-cover" />
+                      )}
+                      {item.study && (
+                        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-ink">
+                          Учебный проект
                         </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Live Estimate Bar */}
-              <div className="rounded-xl bg-[#0B0C10] text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-                <div className="space-y-1">
-                  <p className="text-xs text-white/70">
-                    {content.orderSection.estimateTitle}
-                  </p>
-                  <p className="font-mono text-3xl font-medium tabular-nums">
-                    {lang === 'kg'
-                      ? `${formatUsd(estimate.totalPrice)} ${content.servicesSection.fromPrefix}`
-                      : `${content.servicesSection.fromPrefix} ${formatUsd(estimate.totalPrice)}`}
-                  </p>
-                  <p className="text-xs text-white/70">
-                    {activePackage.shortName}
-                    {selectedAddons.length > 0
-                      ? ` · +${selectedAddons.length} ${content.orderSection.addonsCountSuffix}`
-                      : ''}
-                  </p>
-                </div>
-
-                <div className="sm:text-right space-y-1 sm:border-l sm:border-white/15 sm:pl-6">
-                  <p className="text-xs text-white/70">
-                    {content.orderSection.timelineTitle}
-                  </p>
-                  <p className="font-mono text-xl font-medium tabular-nums">
-                    {estimate.daysLabel}
-                  </p>
-                  <p className="text-xs text-white/70">
-                    {content.orderSection.timelineNote}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Right: Lead Capture & Order Submission Form */}
-            <div className="lg:col-span-6">
-              <div className="rounded-2xl bg-[#F7F7F9] border border-[#E4E4E7] p-6 sm:p-8">
-                {lastOrder ? (
-                  <div className="space-y-6">
-                    <div className="space-y-2">
-                      <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#1D4ED8]">
-                        <Check className="w-4 h-4" aria-hidden="true" />
-                        <span>
-                          {content.orderSection.successTagPrefix} {lastOrder.id}{' '}
-                          {content.orderSection.successTagSuffix}
-                        </span>
-                      </div>
-                      <h3 className="text-2xl font-bold tracking-tight text-[#0B0C10]">
-                        {content.orderSection.successTitle}
-                      </h3>
-                      <p className="text-sm text-[#52525B] leading-relaxed">
-                        {content.orderSection.successLead}
-                      </p>
+                      )}
                     </div>
-
-                    <pre className="whitespace-pre-wrap rounded-xl bg-white border border-[#E4E4E7] p-4 text-xs leading-relaxed text-[#0B0C10] font-mono">
-                      {buildOrderSummaryText(lastOrder, content.orderSection)}
-                    </pre>
-
-                    <div className="flex flex-wrap items-center gap-3">
-                      <a
-                        href={buildWhatsAppUrl(
-                          buildOrderSummaryText(lastOrder, content.orderSection)
-                        )}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] transition-colors whitespace-nowrap"
-                      >
-                        <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{content.orderSection.sendWhatsappBtn}</span>
-                      </a>
-
-                      <button
-                        type="button"
-                        onClick={handleCopyLastOrder}
-                        className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0B0C10] text-white text-sm font-semibold hover:bg-[#1D4ED8] transition-colors whitespace-nowrap cursor-pointer"
-                      >
-                        {copiedOrder ? (
-                          <>
-                            <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                            <span>{content.orderSection.copiedBtn}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
-                            <span>{content.orderSection.copyBtn}</span>
-                          </>
-                        )}
-                      </button>
-
-                      <a
-                        href={INSTAGRAM_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-lg border border-[#E4E4E7] bg-white text-sm font-semibold text-[#0B0C10] hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors whitespace-nowrap"
-                      >
-                        <span>{content.orderSection.instagramBtn}</span>
-                        <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      </a>
-                    </div>
-
-                    <div className="pt-3 border-t border-[#E4E4E7] flex flex-wrap items-center justify-between gap-3">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setLastOrder(null);
-                          setNotes('');
-                        }}
-                        className="text-xs font-semibold text-[#52525B] hover:text-[#0B0C10] transition-colors cursor-pointer"
-                      >
-                        {content.orderSection.newOrderBtn}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setIsOrdersDrawerOpen(true)}
-                        className="text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
-                      >
-                        {content.orderSection.openOrdersBtn} ({orders.length})
-                      </button>
-                    </div>
-                  </div>
+                    <h3 className="mt-4 text-xl font-extrabold">{item.title}</h3>
+                    <p className="mt-2 leading-relaxed text-ink-muted">{item.description}</p>
+                    {item.link && <p className="mt-3 font-semibold text-accent">Открыть сайт →</p>}
+                  </>
+                );
+                return item.link ? (
+                  <a key={item.title} href={item.link} target="_blank" rel="noopener noreferrer" className="group block">
+                    {card}
+                  </a>
                 ) : (
-                  <form onSubmit={handleSubmitOrder} className="space-y-5" noValidate>
-                    <div className="space-y-1">
-                      <h3 className="text-2xl font-bold tracking-tight text-[#0B0C10]">
-                        {content.orderSection.step3}
-                      </h3>
-                      <p className="text-xs text-[#52525B]">
-                        {content.orderSection.selectedFormatPrefix}{' '}
-                        <span className="font-semibold text-[#0B0C10]">
-                          {activePackage.shortName}
-                        </span>{' '}
-                        ({formatUsd(estimate.totalPrice)}, {estimate.daysLabel})
-                      </p>
-                    </div>
+                  <article key={item.title}>{card}</article>
+                );
+              })}
+            </div>
+          </Section>
+        )}
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <label className="block space-y-1.5">
-                        <span className="text-xs font-semibold text-[#0B0C10]">
-                          {content.orderSection.nameLabel}
-                        </span>
-                        <input
-                          type="text"
-                          required
-                          value={clientName}
-                          onChange={(e) => setClientName(e.target.value)}
-                          placeholder={content.orderSection.namePlaceholder}
-                          className="w-full px-4 py-3 rounded-lg bg-white border border-[#E4E4E7] text-sm text-[#0B0C10] placeholder:text-[#A1A1AA] focus:outline-none focus:border-[#1D4ED8]"
-                        />
-                      </label>
+        {/* 4. Как проходит работа */}
+        <Section
+          id="process"
+          label="Как проходит работа"
+          title="Пять понятных шагов от идеи до готового сайта"
+          className={hasPortfolio ? 'bg-white' : ''}
+        >
+          <ol className="grid gap-4 lg:grid-cols-5 lg:gap-5">
+            {steps.map((step, i) => (
+              <li key={step.title} className="flex gap-4 rounded-3xl border border-line bg-white p-6 lg:flex-col">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-extrabold text-white">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="text-xl font-extrabold leading-snug">{step.title}</h3>
+                  <p className="mt-2 leading-relaxed text-ink-muted">{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Section>
 
-                      <label className="block space-y-1.5">
-                        <span className="text-xs font-semibold text-[#0B0C10]">
-                          {content.orderSection.contactLabel}
-                        </span>
-                        <input
-                          type="text"
-                          required
-                          value={contact}
-                          onChange={(e) => setContact(e.target.value)}
-                          placeholder={content.orderSection.contactPlaceholder}
-                          className="w-full px-4 py-3 rounded-lg bg-white border border-[#E4E4E7] text-sm text-[#0B0C10] placeholder:text-[#A1A1AA] focus:outline-none focus:border-[#1D4ED8]"
-                        />
-                      </label>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <label className="block space-y-1.5">
-                        <span className="text-xs font-semibold text-[#0B0C10]">
-                          {content.orderSection.nicheLabel}
-                        </span>
-                        <input
-                          type="text"
-                          required
-                          value={businessNiche}
-                          onChange={(e) => setBusinessNiche(e.target.value)}
-                          placeholder={content.orderSection.nichePlaceholder}
-                          className="w-full px-4 py-3 rounded-lg bg-white border border-[#E4E4E7] text-sm text-[#0B0C10] placeholder:text-[#A1A1AA] focus:outline-none focus:border-[#1D4ED8]"
-                        />
-                      </label>
-
-                      <label className="block space-y-1.5">
-                        <span className="text-xs font-semibold text-[#0B0C10]">
-                          {content.orderSection.linkLabel}
-                        </span>
-                        <input
-                          type="text"
-                          value={currentLink}
-                          onChange={(e) => setCurrentLink(e.target.value)}
-                          placeholder={content.orderSection.linkPlaceholder}
-                          className="w-full px-4 py-3 rounded-lg bg-white border border-[#E4E4E7] text-sm text-[#0B0C10] placeholder:text-[#A1A1AA] focus:outline-none focus:border-[#1D4ED8]"
-                        />
-                      </label>
-                    </div>
-
-                    <label className="block space-y-1.5">
-                      <span className="text-xs font-semibold text-[#0B0C10]">
-                        {content.orderSection.notesLabel}
-                      </span>
-                      <textarea
-                        rows={4}
-                        value={notes}
-                        onChange={(e) => setNotes(e.target.value)}
-                        placeholder={content.orderSection.notesPlaceholder}
-                        className="w-full px-4 py-3 rounded-lg bg-white border border-[#E4E4E7] text-sm text-[#0B0C10] placeholder:text-[#A1A1AA] focus:outline-none focus:border-[#1D4ED8]"
-                      />
-                    </label>
-
-                    {formError && (
-                      <div
-                        role="alert"
-                        className="flex items-start gap-2 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg px-3.5 py-2.5"
-                      >
-                        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-                        <span>{formError}</span>
-                      </div>
-                    )}
-
-                    <div className="pt-1 space-y-3">
-                      <button
-                        type="submit"
-                        className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
-                      >
-                        <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{content.orderSection.submitBtn}</span>
-                      </button>
-
-                      <p className="text-xs text-[#71717A] text-center">
-                        {content.orderSection.whatsappAltPrefix}{' '}
-                        <a
-                          href={buildWhatsAppUrl(content.hero.whatsappGreeting)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-semibold text-[#0B0C10] hover:text-[#1D4ED8] underline underline-offset-2"
-                        >
-                          {WHATSAPP_DISPLAY}
-                        </a>
-                      </p>
-                    </div>
-                  </form>
-                )}
+        {/* 5. Обо мне */}
+        <Section
+          id="about"
+          label="Обо мне"
+          title="Делаю сайты, которые понятны вашим клиентам"
+          className={hasPortfolio ? '' : 'bg-white'}
+        >
+          <div className="grid gap-10 lg:grid-cols-[340px_1fr] lg:gap-16">
+            <div className="overflow-hidden rounded-3xl border border-line bg-canvas">
+              {about.photo ? (
+                <img src={about.photo} alt={about.name} className="aspect-[4/5] w-full object-cover" />
+              ) : (
+                <div className="flex items-center gap-5 p-6 lg:flex-col lg:items-start lg:p-8">
+                  <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-accent text-4xl font-extrabold text-white lg:h-28 lg:w-28 lg:text-5xl">
+                    {about.name.charAt(0)}
+                  </div>
+                  <div>
+                    <p className="text-2xl font-extrabold">{about.name}</p>
+                    <p className="mt-1 text-ink-muted">Создаю сайты для бизнеса</p>
+                    <a
+                      href={contacts.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 inline-flex items-center gap-1.5 font-semibold text-accent hover:underline"
+                    >
+                      <InstagramIcon className="h-4 w-4" />
+                      {contacts.instagramHandle}
+                    </a>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div>
+              <div className="space-y-5 text-lg leading-relaxed sm:text-xl">
+                {about.paragraphs.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+              <p className="mt-10 text-sm font-bold uppercase tracking-wider text-ink-muted">{about.extrasTitle}</p>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                {about.extras.map((extra) => (
+                  <div key={extra.title} className="rounded-2xl bg-surface p-5">
+                    <p className="text-lg font-extrabold">{extra.title}</p>
+                    <p className="mt-1.5 leading-relaxed text-ink-muted">{extra.text}</p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
-        </section>
+        </Section>
 
-        {/* Interactive Bishkek Map & Direct WhatsApp Contacts */}
-        <BishkekMapSection
-          lang={lang}
-          labels={content.locationSection}
-          whatsappGreeting={content.hero.whatsappGreeting}
-        />
+        {/* 6. Контакты */}
+        <section id="contacts" className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
+          <div className="mx-auto max-w-6xl rounded-[2rem] bg-ink px-6 py-12 text-center text-white sm:px-12 sm:py-20">
+            <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent-light">Контакты</p>
+            <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-extrabold leading-tight sm:text-5xl">
+              {contactSection.title}
+            </h2>
+            <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/75">{contactSection.text}</p>
+            <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+              <WhatsAppButton />
+              <InstagramLink />
+            </div>
+          </div>
+        </section>
       </main>
 
-      {/* Quiet Footer */}
-      <footer className="border-t border-[#E4E4E7] py-10">
-        <div className="max-w-[1200px] mx-auto px-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 text-xs text-[#52525B]">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-bold text-[#0B0C10]">Kasi Sarlbk</span>
-            <span aria-hidden="true">·</span>
-            <span>{content.footer.tagline}</span>
-            <span aria-hidden="true">·</span>
-            <span>2026</span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-6">
-            <div
-              role="group"
-              aria-label={content.languageSwitcherLabel}
-              className="inline-flex items-center gap-2"
-            >
-              {LANGUAGE_OPTIONS.map((option) => (
-                <button
-                  key={option.code}
-                  type="button"
-                  aria-pressed={option.code === lang}
-                  onClick={() => handleSelectLanguage(option.code)}
-                  className={`font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    option.code === lang
-                      ? 'text-[#1D4ED8] underline underline-offset-4'
-                      : 'text-[#52525B] hover:text-[#0B0C10]'
-                  }`}
-                >
-                  {option.shortLabel}
-                </button>
-              ))}
-            </div>
-
-            <a
-              href={buildWhatsAppUrl(content.hero.whatsappGreeting)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[#0B0C10] font-mono tabular-nums transition-colors whitespace-nowrap"
-            >
-              WhatsApp {WHATSAPP_DISPLAY}
-            </a>
-
-            <a
-              href={INSTAGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[#0B0C10] transition-colors whitespace-nowrap"
-            >
-              Instagram {INSTAGRAM_HANDLE}
-            </a>
-
-            <button
-              type="button"
-              onClick={() => setIsPhotoDrawerOpen(true)}
-              className="hover:text-[#1D4ED8] font-medium transition-colors whitespace-nowrap cursor-pointer"
-            >
-              {content.footer.photosBtn}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsOrdersDrawerOpen(true)}
-              className="hover:text-[#1D4ED8] font-medium transition-colors whitespace-nowrap cursor-pointer tabular-nums"
-            >
-              {content.footer.ordersBtn} ({orders.length})
-            </button>
-          </div>
-        </div>
+      <PaymentNotice />
+      {payment.provider === 'stripe-test' && (
+        <p className="pb-4 text-center text-xs text-ink-muted">
+          Тестовый режим оплаты Stripe: деньги не списываются. Карта для проверки 4242 4242 4242 4242.
+        </p>
+      )}
+      <footer className="px-5 pb-10 text-center text-sm text-ink-muted sm:px-8">
+        © {new Date().getFullYear()} {about.name} · {contacts.instagramHandle}
       </footer>
-
-      <CaseModal
-        caseStudy={activeCase}
-        labels={content.casesSection}
-        onClose={() => setActiveCaseId(null)}
-        onOrderSimilar={scrollToOrderWithPackage}
-      />
-
-      <OrdersDrawer
-        isOpen={isOrdersDrawerOpen}
-        orders={orders}
-        labels={content.ordersDrawer}
-        summaryLabels={content.orderSection}
-        onClose={() => setIsOrdersDrawerOpen(false)}
-        onUpdateStatus={handleUpdateOrderStatus}
-        onDeleteOrder={handleDeleteOrder}
-      />
-
-      <PhotoManagerDrawer
-        isOpen={isPhotoDrawerOpen}
-        photos={customPhotos}
-        cases={content.cases}
-        labels={content.photoDrawer}
-        storageWarning={photoStorageWarning}
-        onClose={() => setIsPhotoDrawerOpen(false)}
-        onUpdatePhoto={handleUpdatePhoto}
-        onResetSlot={handleResetPhotoSlot}
-        onResetAll={handleResetAllPhotos}
-      />
-
-      <SiteChatBot
-        isOpen={isChatOpen}
-        lang={lang}
-        content={content}
-        onOpen={() => setIsChatOpen(true)}
-        onClose={() => setIsChatOpen(false)}
-        onCreateOrder={handleBotOrderCreated}
-      />
     </div>
   );
 }

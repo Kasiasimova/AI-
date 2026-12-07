@@ -1,6 +1,5 @@
 {
-  "name": "Kasi Sarlbk — Официальный сайт @kasi_sarlbk",
-  "description": "Персональный editorial-сайт и портфолио Instagram-профиля @kasi_sarlbk: галерея работ, направления сотрудничества, ссылки и встроенный редактор контента.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "name": "Kasi — создаю сайты для бизнеса",
+  "description": "Одностраничный сайт @kasi_sarlbk: услуги по созданию сайтов для малого бизнеса и специалистов, этапы работы, обо мне и связь через WhatsApp.",
+  "requestFramePermissions": []
 }
