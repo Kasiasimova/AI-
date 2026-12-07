@@ -379,3 +379,12 @@
 .bts-shade {
   background: linear-gradient(180deg, transparent 45%, color-mix(in srgb, var(--color-deep) 85%, transparent) 100%);
 }
+
+/* Декоративная картинка для карточки AI */
+.ai-visual {
+  color: var(--color-deep);
+  background:
+    radial-gradient(60% 80% at 85% 15%, var(--color-highlight-2, #FBC397) 0%, transparent 60%),
+    radial-gradient(60% 80% at 10% 90%, var(--color-accent-light, #A6B3C9) 0%, transparent 65%),
+    linear-gradient(135deg, var(--color-highlight, #F8E9B2), var(--color-accent-2, #D99A84));
+}

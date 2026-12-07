@@ -603,15 +603,17 @@ export default function App() {
           className={hasPortfolio ? '' : 'bg-card'}
         >
           <div className="grid gap-10 lg:grid-cols-[340px_1fr] lg:gap-16">
-            <div className="overflow-hidden rounded-3xl border border-line bg-canvas">
+            <div className="self-start overflow-hidden rounded-3xl border border-line bg-canvas">
               {about.photo && (
                 <figure className="relative">
                   <div className="relative overflow-hidden">
                     <img src={about.photo} alt={about.photoAlt} loading="lazy" className="aspect-[4/5] w-full object-cover" />
-                    <div aria-hidden="true" className="bts-shade absolute inset-0" />
-                    <figcaption className="absolute inset-x-0 bottom-0 p-4 text-[15px] font-semibold leading-snug text-white">
-                      {about.photoCaption}
-                    </figcaption>
+                    {about.photoCaption && <div aria-hidden="true" className="bts-shade absolute inset-0" />}
+                    {about.photoCaption && (
+                      <figcaption className="absolute inset-x-0 bottom-0 p-4 text-[15px] font-semibold leading-snug text-white">
+                        {about.photoCaption}
+                      </figcaption>
+                    )}
                   </div>
                 </figure>
               )}
@@ -645,7 +647,22 @@ export default function App() {
               <p className="mt-10 text-sm font-bold uppercase tracking-wider text-ink-muted">{about.extrasTitle}</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {about.extras.map((extra) => (
-                  <div key={extra.title} className="lift flex flex-col rounded-2xl bg-surface p-5">
+                  <div key={extra.title} className="lift flex flex-col overflow-hidden rounded-2xl bg-surface p-5">
+                    {'image' in extra && extra.image ? (
+                      <img
+                        src={extra.image}
+                        alt={extra.imageAlt}
+                        loading="lazy"
+                        className="-mx-5 -mt-5 mb-5 aspect-[16/10] w-[calc(100%+2.5rem)] max-w-none object-cover"
+                      />
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="ai-visual -mx-5 -mt-5 mb-5 flex aspect-[16/10] w-[calc(100%+2.5rem)] max-w-none items-center justify-center"
+                      >
+                        <span className="font-display text-6xl font-extrabold">AI ✦</span>
+                      </div>
+                    )}
                     <p className="text-lg font-extrabold">{extra.title}</p>
                     <p className="mt-1.5 flex-1 leading-relaxed text-ink-muted">{extra.text}</p>
                     <a
