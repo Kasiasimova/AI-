@@ -1,5 +1,5 @@
 /*
- * Тестовая оплата предоплаты через Stripe Checkout (sandbox).
+ * Тестовая оплата услуги через Stripe Checkout (sandbox).
  * Работает на Vercel как серверная функция: POST /api/checkout { service: <номер услуги> }.
  * Секретный ключ берётся из переменной окружения STRIPE_SECRET_KEY (Vercel → Settings →
  * Environment Variables). Пока используется только тестовый ключ sk_test_..., живые ключи
@@ -48,8 +48,8 @@ export default async function handler(req: Req, res: Res) {
     'line_items[0][quantity]': '1',
     'line_items[0][price_data][currency]': payment.stripeCurrency,
     'line_items[0][price_data][unit_amount]': String(Math.round((prepay / payment.somPerUsd) * 100)),
-    'line_items[0][price_data][product_data][name]': `Предоплата ${payment.prepaymentPercent}%: ${service.title}`,
-    'line_items[0][price_data][product_data][description]': `Предоплата ${prepay} ${payment.currency} (по курсу ${payment.somPerUsd} сом за $1). Остаток — после согласования правок.`,
+    'line_items[0][price_data][product_data][name]': payment.prepaymentPercent >= 100 ? `Оплата: ${service.title}` : `Предоплата ${payment.prepaymentPercent}%: ${service.title}`,
+    'line_items[0][price_data][product_data][description]': `${prepay} ${payment.currency} по курсу ${payment.somPerUsd} сом за $1.`,
     'metadata[service]': service.title,
   });
 

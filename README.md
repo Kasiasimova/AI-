@@ -19,7 +19,7 @@
 | Что | Где |
 |---|---|
 | Все тексты, WhatsApp, готовое сообщение, Instagram | `src/content.ts` |
-| Цены услуг и процент предоплаты | `src/content.ts`: поле `price` у услуг и блок `payment` |
+| Цены услуг и процент оплаты (100% или предоплата) | `src/content.ts`: поле `price` у услуг и блок `payment` |
 | Ссылка на оплату Finik | `src/content.ts`: `payment.finikPaymentUrl` (пока пусто — кнопки ведут в WhatsApp) |
 | Работы в портфолио | `src/content.ts`, список `portfolio` (пока пустой — раздел скрыт) |
 | Картинки работ | папка `public/portfolio/` |
@@ -29,7 +29,7 @@
 
 ## Тестовая оплата Stripe (sandbox)
 
-Кнопки «Внести предоплату 50%» создают тестовую оплату через Stripe Checkout (`api/checkout.ts`).
+Кнопки «Оплатить» создают тестовую оплату через Stripe Checkout (`api/checkout.ts`).
 
 1. Зарегистрируйтесь на stripe.com и включите тестовый режим (Sandbox / Test mode).
 2. В Stripe: Developers → API keys → скопируйте **Secret key** `sk_test_...`.

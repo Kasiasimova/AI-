@@ -19,7 +19,7 @@ function prepaymentLink(serviceTitle: string, price: number) {
   if (payment.provider === 'finik-link' && payment.finikPaymentUrl) return payment.finikPaymentUrl;
   const prepay = Math.round((price * payment.prepaymentPercent) / 100);
   return whatsappWith(
-    `Здравствуйте! Хочу заказать «${serviceTitle}» (от ${formatSom(price)}). Хочу внести предоплату ${payment.prepaymentPercent}% (от ${formatSom(prepay)}) через Finik. Подскажите, пожалуйста, как оплатить?`,
+    `Здравствуйте! Хочу заказать «${serviceTitle}» (от ${formatSom(price)}). ${payment.prepaymentPercent >= 100 ? '' : `Хочу внести предоплату ${payment.prepaymentPercent}% (от ${formatSom(prepay)}). `}Подскажите, пожалуйста, как оплатить?`,
   );
 }
 
@@ -111,7 +111,7 @@ function PrepayButton({ index, title, price }: { index: number; title: string; p
   const [error, setError] = useState('');
   const className =
     'mt-5 inline-flex w-full items-center justify-center rounded-full border-2 border-accent px-5 py-3 font-bold text-accent transition hover:bg-accent hover:text-white disabled:opacity-60';
-  const label = `Внести предоплату ${payment.prepaymentPercent}%`;
+  const label = payment.prepaymentPercent >= 100 ? 'Оплатить' : `Внести предоплату ${payment.prepaymentPercent}%`;
 
   if (payment.provider !== 'stripe-test') {
     return (
@@ -168,7 +168,7 @@ function PaymentNotice() {
     >
       <p className="flex-1 leading-relaxed">
         {ok
-          ? 'Спасибо! Предоплата получена. Напишите мне в WhatsApp, чтобы обсудить детали проекта.'
+          ? 'Спасибо! Оплата получена. Напишите мне в WhatsApp, чтобы обсудить детали проекта.'
           : 'Оплата отменена. Если остались вопросы — напишите мне в WhatsApp.'}
       </p>
       <button type="button" onClick={() => setOpen(false)} aria-label="Закрыть" className="text-2xl leading-none">
@@ -298,10 +298,12 @@ export default function App() {
                   <div className="border-t border-line pt-5">
                     <p className="text-sm font-semibold text-ink-muted">Стоимость</p>
                     <p className="mt-1 text-3xl font-extrabold">от {formatSom(service.price)}</p>
-                    <p className="mt-1 text-[15px] text-ink-muted">
-                      Предоплата {payment.prepaymentPercent}% — от{' '}
-                      {formatSom(Math.round((service.price * payment.prepaymentPercent) / 100))}
-                    </p>
+                    {payment.prepaymentPercent < 100 && (
+                      <p className="mt-1 text-[15px] text-ink-muted">
+                        Предоплата {payment.prepaymentPercent}% — от{' '}
+                        {formatSom(Math.round((service.price * payment.prepaymentPercent) / 100))}
+                      </p>
+                    )}
                   </div>
                   <PrepayButton index={i} title={service.title} price={service.price} />
                 </div>
