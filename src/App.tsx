@@ -481,7 +481,7 @@ export default function App() {
                       <p className="mt-1 text-[15px] text-ink-muted">
                         {ui.prepayment(
                           payment.prepaymentPercent,
-                          ui.from(priceOf({ price: Math.round((service.price * payment.prepaymentPercent) / 100), priceSom: service.priceSom && Math.round((service.priceSom * payment.prepaymentPercent) / 100) }, lang)),
+                          ui.from(priceOf({ price: Math.round((service.price * payment.prepaymentPercent) / 100), priceSom: service.priceSom && Math.round((service.priceSom * payment.prepaymentPercent) / 100), priceRub: service.priceRub && Math.round((service.priceRub * payment.prepaymentPercent) / 100) }, lang)),
                         )}
                       </p>
                     )}

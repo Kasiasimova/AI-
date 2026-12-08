@@ -597,10 +597,12 @@ const en: SiteText = {
 
 export const texts: Record<Lang, SiteText> = { ru, ky, en };
 
-/** Цена услуги: в сомах для русской и кыргызской версий, в долларах для английской */
-export function priceOf(service: { price: number; priceSom?: number }, lang: Lang) {
-  if (lang === 'en' || !service.priceSom) return `$${service.price.toLocaleString('en-US')}`;
-  return `${String(service.priceSom).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} сом`;
+/** Цена услуги: рубли на русском, сомы на кыргызском, доллары на английском */
+export function priceOf(service: { price: number; priceSom?: number; priceRub?: number }, lang: Lang) {
+  const group = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  if (lang === 'ru' && service.priceRub) return `${group(service.priceRub)} ₽`;
+  if (lang === 'ky' && service.priceSom) return `${group(service.priceSom)} сом`;
+  return `$${service.price.toLocaleString('en-US')}`;
 }
 
 export function detectLang(): Lang {
