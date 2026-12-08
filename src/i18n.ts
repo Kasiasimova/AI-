@@ -597,14 +597,14 @@ const en: SiteText = {
 
 export const texts: Record<Lang, SiteText> = { ru, ky, en };
 
-type Priced = { price: number; priceSom?: number; priceRub?: number };
+type Priced = { price: number; priceSom?: number };
 
-/** Цена услуги: [основная, примерная в рублях]. Сомы (+рубли) на русском, сомы на кыргызском, доллары на английском */
+/** Цена услуги: [основная, дополнительная]. Сомы на русском и кыргызском, доллары на английском */
 export function priceParts(service: Priced, lang: Lang): [string, string?] {
   const group = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   if (lang !== 'en' && service.priceSom) {
     const som = `${group(service.priceSom)} сом`;
-    return lang === 'ru' && service.priceRub ? [som, `≈ ${group(service.priceRub)} ₽`] : [som];
+    return [som];
   }
   return [`$${service.price.toLocaleString('en-US')}`];
 }
