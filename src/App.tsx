@@ -682,6 +682,9 @@ export default function App() {
                     )}
                     <p className="text-lg font-extrabold">{extra.title}</p>
                     <p className="mt-1.5 flex-1 leading-relaxed text-ink-muted">{extra.text}</p>
+                    {about.extras[i]?.priceSom && (
+                      <p className="mt-3 text-lg font-extrabold">{ui.perHour(priceOf(about.extras[i], lang))}</p>
+                    )}
                     <a
                       href={whatsappWith(extra.message)}
                       target="_blank"

@@ -74,6 +74,7 @@ export type SiteText = {
     paidMsgGeneric: string;
     close: string;
     stripeNote: string;
+    perHour: (price: string) => string;
     marquee: string[];
   };
   chat: {
@@ -174,6 +175,7 @@ const ru: SiteText = {
     paidMsgGeneric: 'Здравствуйте! Я оплатил(а) услугу на сайте. Давайте обсудим детали проекта.',
     close: 'Закрыть',
     stripeNote: 'Тестовый режим оплаты Stripe: деньги не списываются. Карта для проверки 4242 4242 4242 4242.',
+    perHour: (p) => `${p} за 1 час`,
     marquee: [
       'Лендинги',
       'Сайты услуг',
@@ -363,6 +365,7 @@ const ky: SiteText = {
     paidMsgGeneric: 'Саламатсызбы! Сайтта кызмат үчүн төлөдүм. Долбоордун деталдарын талкуулайлы.',
     close: 'Жабуу',
     stripeNote: 'Stripe төлөмүнүн тест режими: акча чегерилбейт. Текшерүү үчүн карта 4242 4242 4242 4242.',
+    perHour: (p) => `1 саатка ${p}`,
     marquee: [
       'Лендингдер',
       'Кызмат сайттары',
@@ -552,6 +555,7 @@ const en: SiteText = {
     paidMsgGeneric: 'Hello! I’ve paid for a service on your website. Let’s discuss the project details.',
     close: 'Close',
     stripeNote: 'Stripe test mode: no money is charged. Test card 4242 4242 4242 4242.',
+    perHour: (p) => `${p} per hour`,
     marquee: [
       'Landing pages',
       'Service websites',
