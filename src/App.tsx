@@ -233,6 +233,51 @@ function ModeToggle() {
   );
 }
 
+/** Кнопка консультации: по нажатию показывает цену, «Оплатить» и «Написать в WhatsApp» */
+function ConsultButton({ index, cta, message }: { index: number; cta: string; message: string }) {
+  const { lang, t } = useLang();
+  const [open, setOpen] = useState(false);
+  const extra = about.extras[index];
+  const hasPrice = Boolean(extra && 'price' in extra && extra.price);
+  const btn =
+    'inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+  if (!hasPrice) {
+    return (
+      <a href={whatsappWith(message)} target="_blank" rel="noopener noreferrer" className={`mt-4 self-start ${btn}`}>
+        <WhatsAppIcon className="h-4 w-4" />
+        {cta}
+      </a>
+    );
+  }
+  const id = `consult-${index}-details`;
+  return (
+    <div className="mt-4">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls={id} className={btn}>
+        {cta}
+        <span aria-hidden="true" className={`transition ${open ? 'rotate-180' : ''}`}>
+          ▾
+        </span>
+      </button>
+      {open && (
+        <div id={id} className="consult-reveal mt-4 rounded-2xl border border-line bg-card p-4">
+          <p className="text-sm font-semibold text-ink-muted">{t.ui.cost}</p>
+          <p className="mt-1 text-2xl font-extrabold">{priceOf(extra as { price: number; priceSom?: number }, lang)}</p>
+          <PrepayButton index={`consult-${index}`} title={cta} price={priceOf(extra as { price: number; priceSom?: number }, lang)} full />
+          <a
+            href={whatsappWith(message)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 font-semibold text-accent transition hover:underline"
+          >
+            <WhatsAppIcon className="h-4 w-4" />
+            {t.ui.writeWhatsapp}
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Переключатель языка: RU / KG / EN */
 function LangSwitch() {
   const { lang, setLang, t } = useLang();
@@ -682,21 +727,7 @@ export default function App() {
                     )}
                     <p className="text-lg font-extrabold">{extra.title}</p>
                     <p className="mt-1.5 flex-1 leading-relaxed text-ink-muted">{extra.text}</p>
-                    {about.extras[i]?.priceSom && (
-                      <p className="mt-3 text-lg font-extrabold">{ui.perHour(priceOf(about.extras[i], lang))}</p>
-                    )}
-                    <a
-                      href={whatsappWith(extra.message)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-4 inline-flex items-center justify-center gap-2 self-start rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    >
-                      <WhatsAppIcon className="h-4 w-4" />
-                      {extra.cta}
-                    </a>
-                    {about.extras[i]?.price && (
-                      <PrepayButton index={`consult-${i}`} title={extra.cta} price={priceOf(about.extras[i], lang)} full />
-                    )}
+                    <ConsultButton index={i} cta={extra.cta} message={extra.message} />
                   </div>
                 ))}
               </div>
