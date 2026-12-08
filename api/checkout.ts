@@ -1,11 +1,12 @@
 /*
  * Тестовая оплата услуги через Stripe Checkout (sandbox).
- * Работает на Vercel как серверная функция: POST /api/checkout { service: <номер услуги> }.
+ * Работает на Vercel как серверная функция: POST /api/checkout { service: <номер услуги> }
+ * или { service: 'consult-0' } для консультаций из блока «Обо мне».
  * Секретный ключ берётся из переменной окружения STRIPE_SECRET_KEY (Vercel → Settings →
  * Environment Variables). Пока используется только тестовый ключ sk_test_..., живые ключи
  * функция не принимает.
  */
-import { payment, services } from '../src/content.js';
+import { about, payment, services } from '../src/content.js';
 
 type Req = { method?: string; body?: unknown; headers: Record<string, string | string[] | undefined> };
 type Res = {
@@ -29,12 +30,22 @@ export default async function handler(req: Req, res: Res) {
   const body = (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body ?? {}) as {
     service?: unknown;
   };
-  const index = Number(body.service);
-  const service = Number.isInteger(index) ? services[index] : undefined;
+  // Сумма считается на сервере по ценам из content.ts — клиент не может её подменить.
+  const consult = typeof body.service === 'string' ? /^consult-(\d)$/.exec(body.service) : null;
+  const index = consult ? Number(consult[1]) : Number(body.service);
+  const extra = consult ? about.extras[index] : undefined;
+  const service = consult
+    ? extra && 'price' in extra && extra.price
+      ? { title: extra.cta, price: extra.price }
+      : undefined
+    : Number.isInteger(index)
+      ? services[index]
+      : undefined;
   if (!service) return res.status(400).json({ error: 'Неизвестная услуга.' });
 
-  // Сумма считается на сервере по ценам из content.ts — клиент не может её подменить.
-  const prepay = Math.round((service.price * payment.prepaymentPercent) / 100);
+  // Консультации оплачиваются полностью, услуги — по prepaymentPercent.
+  const percent = consult ? 100 : payment.prepaymentPercent;
+  const prepay = Math.round((service.price * percent) / 100);
 
   const host = req.headers['x-forwarded-host'] ?? req.headers.host;
   const proto = req.headers['x-forwarded-proto'] ?? 'https';
@@ -48,9 +59,9 @@ export default async function handler(req: Req, res: Res) {
     'line_items[0][quantity]': '1',
     'line_items[0][price_data][currency]': payment.stripeCurrency,
     'line_items[0][price_data][unit_amount]': String(prepay * 100),
-    'line_items[0][price_data][product_data][name]': payment.prepaymentPercent >= 100 ? `Оплата: ${service.title}` : `Предоплата ${payment.prepaymentPercent}%: ${service.title}`,
+    'line_items[0][price_data][product_data][name]': percent >= 100 ? `Оплата: ${service.title}` : `Предоплата ${percent}%: ${service.title}`,
     'metadata[service]': service.title,
-    'metadata[service_index]': String(index),
+    'metadata[service_index]': consult ? `consult-${index}` : String(index),
   });
 
   const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {

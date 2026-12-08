@@ -94,14 +94,14 @@ function Section({
   );
 }
 
-function PrepayButton({ index, title, price }: { index: number; title: string; price: string }) {
+function PrepayButton({ index, title, price, full = false }: { index: number | string; title: string; price: string; full?: boolean }) {
   const { t } = useLang();
   const orderLink = prepaymentLink(t.ui.orderMessage(title, t.ui.from(price)));
   const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
   const [error, setError] = useState('');
   const className =
     'mt-5 inline-flex w-full items-center justify-center rounded-full border-2 border-accent px-5 py-3 font-bold text-accent transition hover:bg-accent hover:text-white disabled:opacity-60';
-  const label = payment.prepaymentPercent >= 100 ? t.ui.pay : t.ui.prepay(payment.prepaymentPercent);
+  const label = full || payment.prepaymentPercent >= 100 ? t.ui.pay : t.ui.prepay(payment.prepaymentPercent);
 
   if (payment.provider !== 'stripe-test') {
     return (
@@ -694,6 +694,9 @@ export default function App() {
                       <WhatsAppIcon className="h-4 w-4" />
                       {extra.cta}
                     </a>
+                    {about.extras[i]?.price && (
+                      <PrepayButton index={`consult-${i}`} title={extra.cta} price={priceOf(about.extras[i], lang)} full />
+                    )}
                   </div>
                 ))}
               </div>
