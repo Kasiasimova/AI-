@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { about, contacts, payment, portfolio, services, whatsappWith } from './content';
-import { LANGS, priceOf, type Lang } from './i18n';
+import { LANGS, priceOf, priceParts, type Lang } from './i18n';
 import { useLang } from './lang';
 import ChatBot from './ChatBot';
 
@@ -476,7 +476,10 @@ export default function App() {
                 <div className="mt-auto pt-7">
                   <div className="border-t border-line pt-5">
                     <p className="text-sm font-semibold text-ink-muted">{ui.cost}</p>
-                    <p className="mt-1 text-3xl font-extrabold">{ui.from(priceOf(service, lang))}</p>
+                    <p className="mt-1 text-3xl font-extrabold">{ui.from(priceParts(service, lang)[0])}</p>
+                    {priceParts(service, lang)[1] && (
+                      <p className="mt-0.5 text-[15px] font-semibold text-ink-muted">{priceParts(service, lang)[1]}</p>
+                    )}
                     {payment.prepaymentPercent < 100 && (
                       <p className="mt-1 text-[15px] text-ink-muted">
                         {ui.prepayment(
@@ -514,7 +517,10 @@ export default function App() {
                     </div>
                     <div className="border-t border-line pt-5 md:min-w-56 md:border-l md:border-t-0 md:pl-8 md:pt-0">
                       <p className="text-sm font-semibold text-ink-muted">{ui.cost}</p>
-                      <p className="mt-1 text-3xl font-extrabold">{ui.from(priceOf(service, lang))}</p>
+                      <p className="mt-1 text-3xl font-extrabold">{ui.from(priceParts(service, lang)[0])}</p>
+                    {priceParts(service, lang)[1] && (
+                      <p className="mt-0.5 text-[15px] font-semibold text-ink-muted">{priceParts(service, lang)[1]}</p>
+                    )}
                       <PrepayButton index={i} title={t.services[i].title} price={priceOf(service, lang)} />
                     </div>
                   </div>
