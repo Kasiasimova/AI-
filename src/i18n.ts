@@ -150,7 +150,7 @@ const ru: SiteText = {
     forWhom: 'Кому подходит',
     task: 'Какую задачу решает',
     cost: 'Стоимость',
-    prepayment: (pct, amount) => `Предоплата ${pct}% — от ${amount}`,
+    prepayment: (pct, amount) => `Предоплата ${pct}% — ${amount}`,
     priceNote: 'Цены указаны «от»: точная стоимость зависит от объёма работы и того, какие материалы у вас уже есть.',
     notSure: 'Не уверены, что выбрать? Напишите — подскажу.',
     portfolioLabel: 'Портфолио',
@@ -166,7 +166,7 @@ const ru: SiteText = {
     prepay: (pct) => `Внести предоплату ${pct}%`,
     opening: 'Открываю оплату…',
     payError: 'Не удалось открыть оплату.',
-    orderMessage: (title, price) => `Здравствуйте! Хочу заказать «${title}» (от ${price}). Подскажите, пожалуйста, как оплатить?`,
+    orderMessage: (title, price) => `Здравствуйте! Хочу заказать «${title}» (${price}). Подскажите, пожалуйста, как оплатить?`,
     paidOk: 'Спасибо! Оплата получена. Отправьте мне сообщение в WhatsApp, чтобы начать работу над проектом.',
     paidCancel: 'Оплата отменена. Если остались вопросы — напишите мне в WhatsApp.',
     reportPaid: 'Сообщить об оплате в WhatsApp',
@@ -332,14 +332,14 @@ const ky: SiteText = {
     themeDark: 'Караңгы теманы күйгүзүү',
     langLabel: 'Тил',
     chooseFormat: 'Форматты тандаңыз',
-    from: (p) => `${p} баштап`,
+    from: (p) => (p.endsWith(' сом') ? `${p}дон баштап` : `${p} баштап`),
     writeWhatsapp: 'WhatsApp’ка жазуу',
     servicesLabel: 'Кызматтар',
     servicesTitle: 'Сиз үчүн кандай сайт жасай алам',
     forWhom: 'Кимге ылайыктуу',
     task: 'Кандай маселени чечет',
     cost: 'Баасы',
-    prepayment: (pct, amount) => `Алдын ала төлөм ${pct}% — ${amount} баштап`,
+    prepayment: (pct, amount) => `Алдын ала төлөм ${pct}% — ${amount}`,
     priceNote: 'Баалар «баштап» деп көрсөтүлгөн: так баасы иштин көлөмүнө жана сизде кандай материалдар бар экенине жараша болот.',
     notSure: 'Эмнени тандаарыңызды билбей жатасызбы? Жазыңыз — жардам берем.',
     portfolioLabel: 'Портфолио',
@@ -355,7 +355,7 @@ const ky: SiteText = {
     prepay: (pct) => `${pct}% алдын ала төлөө`,
     opening: 'Төлөм ачылууда…',
     payError: 'Төлөмдү ачуу мүмкүн болгон жок.',
-    orderMessage: (title, price) => `Саламатсызбы! «${title}» (${price} баштап) буйрутма кылгым келет. Кантип төлөсөм болот?`,
+    orderMessage: (title, price) => `Саламатсызбы! «${title}» (${price}) буйрутма кылгым келет. Кантип төлөсөм болот?`,
     paidOk: 'Рахмат! Төлөм кабыл алынды. Долбоорду баштоо үчүн мага WhatsApp’ка билдирүү жөнөтүңүз.',
     paidCancel: 'Төлөм жокко чыгарылды. Суроолоруңуз болсо — WhatsApp’ка жазыңыз.',
     reportPaid: 'Төлөм тууралуу WhatsApp’ка жазуу',
@@ -528,7 +528,7 @@ const en: SiteText = {
     forWhom: 'Who it’s for',
     task: 'What it does',
     cost: 'Price',
-    prepayment: (pct, amount) => `${pct}% upfront — from ${amount}`,
+    prepayment: (pct, amount) => `${pct}% upfront — ${amount}`,
     priceNote: 'Prices are “from”: the exact price depends on the scope and on what materials you already have.',
     notSure: 'Not sure what to choose? Message me and I’ll help.',
     portfolioLabel: 'Portfolio',
@@ -544,7 +544,7 @@ const en: SiteText = {
     prepay: (pct) => `Pay ${pct}% upfront`,
     opening: 'Opening payment…',
     payError: 'Couldn’t open the payment page.',
-    orderMessage: (title, price) => `Hello! I’d like to order “${title}” (from ${price}). How can I pay?`,
+    orderMessage: (title, price) => `Hello! I’d like to order “${title}” (${price}). How can I pay?`,
     paidOk: 'Thank you! Payment received. Send me a WhatsApp message so we can start your project.',
     paidCancel: 'Payment cancelled. If you have any questions, message me on WhatsApp.',
     reportPaid: 'Tell Kasi on WhatsApp',
@@ -596,6 +596,12 @@ const en: SiteText = {
 };
 
 export const texts: Record<Lang, SiteText> = { ru, ky, en };
+
+/** Цена услуги: в сомах для русской и кыргызской версий, в долларах для английской */
+export function priceOf(service: { price: number; priceSom?: number }, lang: Lang) {
+  if (lang === 'en' || !service.priceSom) return `$${service.price.toLocaleString('en-US')}`;
+  return `${String(service.priceSom).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} сом`;
+}
 
 export function detectLang(): Lang {
   try {

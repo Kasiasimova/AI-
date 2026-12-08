@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { about, payment, services, whatsappWith } from './content';
-import { chatKeywords, type ChatTopic, type SiteText } from './i18n';
+import { about, services, whatsappWith } from './content';
+import { chatKeywords, priceOf, type ChatTopic, type Lang, type SiteText } from './i18n';
 import { useLang } from './lang';
 
 /*
@@ -14,9 +14,7 @@ type Msg = { from: 'bot' | 'user'; lines: string[]; links?: Link[] };
 
 const TOPICS: ChatTopic[] = ['prices', 'which', 'payment', 'timeline', 'needs', 'consult', 'human'];
 
-const money = (n: number) => `${payment.currency}${n.toLocaleString('en-US')}`;
-
-function answer(topic: ChatTopic, t: SiteText): Msg {
+function answer(topic: ChatTopic, t: SiteText, lang: Lang): Msg {
   const c = t.chat;
   const kasi: Link = { label: c.writeKasi, href: whatsappWith(t.whatsappMessage) };
   switch (topic) {
@@ -25,7 +23,7 @@ function answer(topic: ChatTopic, t: SiteText): Msg {
         from: 'bot',
         lines: [
           c.pricesIntro,
-          ...services.map((s, i) => `• ${t.services[i].title} — ${t.ui.from(money(s.price))}`),
+          ...services.map((s, i) => `• ${t.services[i].title} — ${t.ui.from(priceOf(s, lang))}`),
           c.pricesOutro,
         ],
         links: [kasi],
@@ -103,7 +101,7 @@ export default function ChatBot() {
   }, [open]);
 
   function ask(topic: ChatTopic) {
-    setMsgs((m) => [...m, { from: 'user', lines: [c.topics[topic]] }, answer(topic, t)]);
+    setMsgs((m) => [...m, { from: 'user', lines: [c.topics[topic]] }, answer(topic, t, lang)]);
   }
 
   function submit(e: FormEvent) {
@@ -113,7 +111,7 @@ export default function ChatBot() {
     setInput('');
     const topic = detectTopic(text);
     const reply: Msg = topic
-      ? answer(topic, t)
+      ? answer(topic, t, lang)
       : { from: 'bot', lines: [c.fallback], links: [{ label: c.askInWhatsapp, href: whatsappWith(text) }] };
     setMsgs((m) => [...m, { from: 'user', lines: [text] }, reply]);
   }

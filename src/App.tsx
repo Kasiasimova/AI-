@@ -1,10 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { about, contacts, payment, portfolio, services, whatsappWith } from './content';
-import { LANGS, type Lang } from './i18n';
+import { LANGS, priceOf, type Lang } from './i18n';
 import { useLang } from './lang';
 import ChatBot from './ChatBot';
 
-const formatSom = (n: number) => `${payment.currency}${n.toLocaleString('en-US')}`;
 
 function prepaymentLink(message: string) {
   if (payment.provider === 'finik-link' && payment.finikPaymentUrl) return payment.finikPaymentUrl;
@@ -95,9 +94,9 @@ function Section({
   );
 }
 
-function PrepayButton({ index, title, price }: { index: number; title: string; price: number }) {
+function PrepayButton({ index, title, price }: { index: number; title: string; price: string }) {
   const { t } = useLang();
-  const orderLink = prepaymentLink(t.ui.orderMessage(title, formatSom(price)));
+  const orderLink = prepaymentLink(t.ui.orderMessage(title, t.ui.from(price)));
   const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
   const [error, setError] = useState('');
   const className =
@@ -423,7 +422,7 @@ export default function App() {
                       >
                         <span>
                           <span className="block font-bold leading-snug">{t.services[i].title}</span>
-                          <span className="mt-0.5 block text-[15px] text-ink-muted">{ui.from(formatSom(service.price))}</span>
+                          <span className="mt-0.5 block text-[15px] text-ink-muted">{ui.from(priceOf(service, lang))}</span>
                         </span>
                         <span
                           aria-hidden="true"
@@ -477,17 +476,17 @@ export default function App() {
                 <div className="mt-auto pt-7">
                   <div className="border-t border-line pt-5">
                     <p className="text-sm font-semibold text-ink-muted">{ui.cost}</p>
-                    <p className="mt-1 text-3xl font-extrabold">{ui.from(formatSom(service.price))}</p>
+                    <p className="mt-1 text-3xl font-extrabold">{ui.from(priceOf(service, lang))}</p>
                     {payment.prepaymentPercent < 100 && (
                       <p className="mt-1 text-[15px] text-ink-muted">
                         {ui.prepayment(
                           payment.prepaymentPercent,
-                          formatSom(Math.round((service.price * payment.prepaymentPercent) / 100)),
+                          ui.from(priceOf({ price: Math.round((service.price * payment.prepaymentPercent) / 100), priceSom: service.priceSom && Math.round((service.priceSom * payment.prepaymentPercent) / 100) }, lang)),
                         )}
                       </p>
                     )}
                   </div>
-                  <PrepayButton index={i} title={t.services[i].title} price={service.price} />
+                  <PrepayButton index={i} title={t.services[i].title} price={priceOf(service, lang)} />
                 </div>
               </article>
             ))}
@@ -515,8 +514,8 @@ export default function App() {
                     </div>
                     <div className="border-t border-line pt-5 md:min-w-56 md:border-l md:border-t-0 md:pl-8 md:pt-0">
                       <p className="text-sm font-semibold text-ink-muted">{ui.cost}</p>
-                      <p className="mt-1 text-3xl font-extrabold">{ui.from(formatSom(service.price))}</p>
-                      <PrepayButton index={i} title={t.services[i].title} price={service.price} />
+                      <p className="mt-1 text-3xl font-extrabold">{ui.from(priceOf(service, lang))}</p>
+                      <PrepayButton index={i} title={t.services[i].title} price={priceOf(service, lang)} />
                     </div>
                   </div>
                 </article>
