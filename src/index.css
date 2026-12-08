@@ -397,3 +397,7 @@ html, body { overflow-x: clip; }
 .chat-panel { animation: chat-in .22s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes chat-in { from { opacity: 0; transform: translateY(12px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { .chat-panel { animation: none; } }
+
+/* Раскрывающаяся цена консультации */
+.consult-reveal { animation: chat-in .2s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .consult-reveal { animation: none; } }

@@ -94,14 +94,14 @@ function Section({
   );
 }
 
-function PrepayButton({ index, title, price }: { index: number; title: string; price: string }) {
+function PrepayButton({ index, title, price, full = false }: { index: number | string; title: string; price: string; full?: boolean }) {
   const { t } = useLang();
   const orderLink = prepaymentLink(t.ui.orderMessage(title, t.ui.from(price)));
   const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
   const [error, setError] = useState('');
   const className =
     'mt-5 inline-flex w-full items-center justify-center rounded-full border-2 border-accent px-5 py-3 font-bold text-accent transition hover:bg-accent hover:text-white disabled:opacity-60';
-  const label = payment.prepaymentPercent >= 100 ? t.ui.pay : t.ui.prepay(payment.prepaymentPercent);
+  const label = full || payment.prepaymentPercent >= 100 ? t.ui.pay : t.ui.prepay(payment.prepaymentPercent);
 
   if (payment.provider !== 'stripe-test') {
     return (
@@ -230,6 +230,51 @@ function ModeToggle() {
     >
       <span aria-hidden="true">{dark ? '☀' : '☾'}</span>
     </button>
+  );
+}
+
+/** Кнопка консультации: по нажатию показывает цену, «Оплатить» и «Написать в WhatsApp» */
+function ConsultButton({ index, cta, message }: { index: number; cta: string; message: string }) {
+  const { lang, t } = useLang();
+  const [open, setOpen] = useState(false);
+  const extra = about.extras[index];
+  const hasPrice = Boolean(extra && 'price' in extra && extra.price);
+  const btn =
+    'inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+  if (!hasPrice) {
+    return (
+      <a href={whatsappWith(message)} target="_blank" rel="noopener noreferrer" className={`mt-4 self-start ${btn}`}>
+        <WhatsAppIcon className="h-4 w-4" />
+        {cta}
+      </a>
+    );
+  }
+  const id = `consult-${index}-details`;
+  return (
+    <div className="mt-4">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls={id} className={btn}>
+        {cta}
+        <span aria-hidden="true" className={`transition ${open ? 'rotate-180' : ''}`}>
+          ▾
+        </span>
+      </button>
+      {open && (
+        <div id={id} className="consult-reveal mt-4 rounded-2xl border border-line bg-card p-4">
+          <p className="text-sm font-semibold text-ink-muted">{t.ui.cost}</p>
+          <p className="mt-1 text-2xl font-extrabold">{priceOf(extra as { price: number; priceSom?: number }, lang)}</p>
+          <PrepayButton index={`consult-${index}`} title={cta} price={priceOf(extra as { price: number; priceSom?: number }, lang)} full />
+          <a
+            href={whatsappWith(message)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 font-semibold text-accent transition hover:underline"
+          >
+            <WhatsAppIcon className="h-4 w-4" />
+            {t.ui.writeWhatsapp}
+          </a>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -682,15 +727,7 @@ export default function App() {
                     )}
                     <p className="text-lg font-extrabold">{extra.title}</p>
                     <p className="mt-1.5 flex-1 leading-relaxed text-ink-muted">{extra.text}</p>
-                    <a
-                      href={whatsappWith(extra.message)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-4 inline-flex items-center justify-center gap-2 self-start rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    >
-                      <WhatsAppIcon className="h-4 w-4" />
-                      {extra.cta}
-                    </a>
+                    <ConsultButton index={i} cta={extra.cta} message={extra.message} />
                   </div>
                 ))}
               </div>

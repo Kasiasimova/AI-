@@ -39,7 +39,10 @@ function answer(topic: ChatTopic, t: SiteText, lang: Lang): Msg {
     case 'consult':
       return {
         from: 'bot',
-        lines: [c.consult],
+        lines: [
+          c.consult,
+          ...t.about.extras.map((e, i) => `• ${e.cta} — ${t.ui.perHour(priceOf(about.extras[i], lang))}`),
+        ],
         links: t.about.extras.map((e, i) => ({
           label: e.cta,
           href: whatsappWith(e.message || about.extras[i]?.message || t.whatsappMessage),
