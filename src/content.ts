@@ -162,13 +162,13 @@ export const projects: { price: number; priceSom: number; video?: boolean }[] = 
   { price: 500, priceSom: 44000, video: true },
   { price: 750, priceSom: 66000, video: true },
   { price: 600, priceSom: 52000, video: true },
-  { price: 550, priceSom: 48000 },
-  { price: 500, priceSom: 44000 },
-  { price: 450, priceSom: 39000 },
-  { price: 650, priceSom: 57000 },
-  { price: 700, priceSom: 61000 },
-  { price: 300, priceSom: 26000 },
-  { price: 900, priceSom: 79000 },
+  { price: 550, priceSom: 48000, video: true },
+  { price: 500, priceSom: 44000, video: true },
+  { price: 450, priceSom: 39000, video: true },
+  { price: 650, priceSom: 57000, video: true },
+  { price: 700, priceSom: 61000, video: true },
+  { price: 300, priceSom: 26000, video: true },
+  { price: 900, priceSom: 79000, video: true },
 ];
 
 // ---------- Портфолио ----------

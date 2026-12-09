@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { about, contacts, payment, portfolio, projects, seller, services, whatsappWith } from './content';
 import { LANGS, priceOf, priceParts, type Lang } from './i18n';
@@ -433,6 +433,47 @@ function useReveal() {
   }, []);
 }
 
+/** Видео услуги: грузится и играет, только когда карточка на экране. */
+function SystemVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || typeof IntersectionObserver === 'undefined') {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setNear(true);
+          v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      },
+      { rootMargin: '200px' },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, [src]);
+  return (
+    <video
+      ref={ref}
+      key={src}
+      src={near ? src : undefined}
+      poster={poster}
+      muted
+      loop
+      playsInline
+      autoPlay={near}
+      preload="none"
+      aria-label={label}
+      className="aspect-video w-full rounded-xl object-cover shadow-md"
+    />
+  );
+}
+
 export default function App() {
   useReveal();
   const { lang, t } = useLang();
@@ -689,17 +730,10 @@ export default function App() {
                 <article key={i} id={`system-${i}`} className="reveal lift scroll-mt-24 flex flex-col overflow-hidden rounded-3xl border border-line bg-card">
                   <div className="border-b border-line bg-surface p-5">
                     {project.video ? (
-                      <video
-                        key={lang}
+                      <SystemVideo
                         src={`/systems/${String(i + 1).padStart(2, '0')}-${lang}.mp4`}
                         poster={`/systems/${String(i + 1).padStart(2, '0')}.jpg`}
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        preload="metadata"
-                        aria-label={item.title}
-                        className="aspect-video w-full rounded-xl object-cover shadow-md"
+                        label={item.title}
                       />
                     ) : (
                     <img
