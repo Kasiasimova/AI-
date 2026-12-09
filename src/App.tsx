@@ -535,31 +535,28 @@ export default function App() {
             </div>
 
             {/* Карточка-меню: услуги с ценами и быстрые кнопки связи */}
-            <div className="hero-rise hero-rise-2 relative mx-auto w-full max-w-md">
+            <div className="hero-rise hero-rise-2 relative mx-auto w-full max-w-lg">
               <div aria-hidden="true" className="hero-card-glow absolute -inset-4 rounded-[2.75rem] sm:-inset-6" />
               <div className="glass relative rounded-[2rem] border border-line bg-card p-5 shadow-xl shadow-ink/5 sm:p-6">
-                <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">{ui.chooseFormat}</p>
-                <ul className="mt-4 space-y-2.5">
-                  {services.map((service, i) => (
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">{ui.chooseFormat}</p>
+                  <span className="rounded-full border border-line px-2 py-0.5 text-xs font-semibold text-ink-muted">{t.projects.length}</span>
+                </div>
+                <ol className="mt-4 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                  {t.projects.map((item, i) => (
                     <li key={i}>
                       <a
-                        href={`#service-${i}`}
-                        className="group flex items-center justify-between gap-4 rounded-2xl bg-surface px-4 py-3.5 transition hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
+                        href={`#system-${i}`}
+                        className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[15px] leading-snug transition hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent"
                       >
-                        <span>
-                          <span className="block font-bold leading-snug">{t.services[i].title}</span>
-                          <span className="mt-0.5 block text-[15px] text-ink-muted">{ui.from(priceOf(service, lang))}</span>
+                        <span className={`w-5 shrink-0 text-xs font-bold tabular-nums ${['text-emerald-500', 'text-sky-500', 'text-amber-500'][i % 3]}`}>
+                          {String(i + 1).padStart(2, '0')}
                         </span>
-                        <span
-                          aria-hidden="true"
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card text-lg text-accent transition group-hover:bg-accent group-hover:text-white"
-                        >
-                          →
-                        </span>
+                        <span className="font-semibold">{item.title}</span>
                       </a>
                     </li>
                   ))}
-                </ul>
+                </ol>
                 <div className="mt-5 grid gap-2.5">
                   <a
                     href={whatsappWith(t.whatsappMessage)}
