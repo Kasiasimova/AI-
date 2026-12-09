@@ -689,7 +689,18 @@ export default function App() {
             {projects.map((project, i) => {
               const item = t.projects[i];
               return (
-                <article key={i} id={`system-${i}`} className="reveal lift scroll-mt-24 flex flex-col rounded-3xl border border-line bg-card p-6">
+                <article key={i} id={`system-${i}`} className="reveal lift scroll-mt-24 flex flex-col overflow-hidden rounded-3xl border border-line bg-card">
+                  <div className="border-b border-line bg-surface p-5">
+                    <img
+                      src={`/systems/${String(i + 1).padStart(2, '0')}.webp`}
+                      alt={item.title}
+                      loading="lazy"
+                      width={720}
+                      height={440}
+                      className="aspect-[18/11] w-full rounded-xl object-cover shadow-md"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col p-6">
                   <h3 className="text-xl font-extrabold leading-snug">{item.title}</h3>
                   <p className="mt-2 leading-relaxed text-ink-muted">{item.text}</p>
                   <p className="mt-4 text-sm font-bold uppercase tracking-wider text-ink-muted">{ui.includes}</p>
@@ -703,12 +714,24 @@ export default function App() {
                   </ul>
                   <div className="mt-auto pt-5">
                     <div className="flex items-end justify-between gap-3 border-t border-line pt-4">
-                      <p className="text-2xl font-extrabold">{ui.from(priceParts(project, lang)[0])}</p>
+                      <div>
+                        {lang !== 'ky' && <p className="text-sm text-ink-muted">{ui.from('').trim()}</p>}
+                        <p className="text-3xl font-extrabold">
+                          ${project.price.toLocaleString('en-US')}
+                          {lang === 'ky' && <span className="ml-1 text-base font-semibold text-ink-muted">баштап</span>}
+                        </p>
+                        {lang !== 'en' && (
+                          <p className="text-sm font-semibold text-ink-muted">≈ {priceParts(project, lang)[0]}</p>
+                        )}
+                      </div>
                       <p className="text-right text-sm text-ink-muted">
-                        {ui.term}: <span className="font-semibold text-ink">{item.term}</span>
+                        {ui.term}
+                        <br />
+                        <span className="text-base font-bold text-ink">🕑 {item.term}</span>
                       </p>
                     </div>
                     <PrepayButton index={`system-${i}`} title={item.title} price={priceOf(project, lang)} />
+                  </div>
                   </div>
                 </article>
               );
