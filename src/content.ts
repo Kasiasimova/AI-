@@ -65,9 +65,8 @@ export const payment = {
   provider: 'finik-qr' as 'whatsapp' | 'finik-link' | 'stripe-test' | 'finik-qr',
   stripeCurrency: 'usd',
   finikPaymentUrl: '',
-  // Статический QR Finik «ИП Касиет Сарылбек кызы» (из приложения Finik). Ссылка открывает выбор банка.
-  finikQrUrl:
-    'https://payqr.kg/#00020101021132750011qr.finik.kg0114averspay-items10320dea9da6040d491a9d093556ec505cfa1302125204737253034175908Finik-QR6304c827',
+  // Ссылка на оплату Finik «ИП Касиет Сарылбек кызы» (из приложения Finik): страница с выбором банка и QR, свободная сумма.
+  finikQrUrl: 'https://qr.finik.kg/0dea9da6-040d-491a-9d09-3556ec505cfa?type=t',
   finikQrImage: '/pay/finik-qr.png',
   title: 'Как проходит оплата',
   points: [
