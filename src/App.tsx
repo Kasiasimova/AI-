@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { about, contacts, payment, portfolio, seller, services, whatsappWith } from './content';
+import { about, contacts, payment, portfolio, projects, seller, services, whatsappWith } from './content';
 import { LANGS, priceOf, priceParts, type Lang } from './i18n';
 import { useLang } from './lang';
 import ChatBot from './ChatBot';
@@ -679,6 +679,40 @@ export default function App() {
           <div className="mt-5 flex flex-col items-start gap-3 rounded-3xl bg-accent-soft p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <p className="text-lg font-semibold">{ui.notSure}</p>
             <WhatsAppButton />
+          </div>
+        </Section>
+
+        {/* 2б. Системы и приложения под ключ */}
+        <Section id="systems" label={ui.projectsLabel} title={ui.projectsTitle}>
+          <p className="-mt-4 max-w-3xl text-lg leading-relaxed text-ink-muted sm:-mt-8">{ui.projectsText}</p>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {projects.map((project, i) => {
+              const item = t.projects[i];
+              return (
+                <article key={i} id={`system-${i}`} className="reveal lift scroll-mt-24 flex flex-col rounded-3xl border border-line bg-card p-6">
+                  <h3 className="text-xl font-extrabold leading-snug">{item.title}</h3>
+                  <p className="mt-2 leading-relaxed text-ink-muted">{item.text}</p>
+                  <p className="mt-4 text-sm font-bold uppercase tracking-wider text-ink-muted">{ui.includes}</p>
+                  <ul className="mt-2 space-y-1.5">
+                    {item.includes.map((inc) => (
+                      <li key={inc} className="flex gap-2 leading-snug">
+                        <span aria-hidden="true" className="text-accent">✓</span>
+                        {inc}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-auto pt-5">
+                    <div className="flex items-end justify-between gap-3 border-t border-line pt-4">
+                      <p className="text-2xl font-extrabold">{ui.from(priceParts(project, lang)[0])}</p>
+                      <p className="text-right text-sm text-ink-muted">
+                        {ui.term}: <span className="font-semibold text-ink">{item.term}</span>
+                      </p>
+                    </div>
+                    <PrepayButton index={`system-${i}`} title={item.title} price={priceOf(project, lang)} />
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </Section>
 

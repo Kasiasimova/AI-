@@ -24,6 +24,7 @@ export type SiteText = {
   hero: { eyebrow: string; title: string; text: string; note: string; rotating: string[]; rotatingPrefix: string; rotatingSuffix: string };
   features: Item[];
   services: { title: string; forWhom: string; task: string; imageAlt?: string }[];
+  projects: { title: string; text: string; includes: string[]; term: string }[];
   paymentTitle: string;
   paymentPoints: string[];
   steps: Item[];
@@ -47,6 +48,11 @@ export type SiteText = {
     writeWhatsapp: string;
     servicesLabel: string;
     servicesTitle: string;
+    projectsLabel: string;
+    projectsTitle: string;
+    projectsText: string;
+    includes: string;
+    term: string;
     forWhom: string;
     task: string;
     cost: string;
@@ -129,6 +135,168 @@ const ru: SiteText = {
   whatsappMessage: contacts.whatsappMessage,
   hero: { ...hero, rotatingPrefix: 'Сайты для ', rotatingSuffix: '' },
   features,
+  projects: [
+    {
+      "title": "CRM-система",
+      "text": "Все клиенты и сделки в одном месте: отдел продаж видит, кому позвонить и что продать.",
+      "includes": [
+        "Карточки клиентов с историей",
+        "Воронка сделок",
+        "Роли менеджера и админа"
+      ],
+      "term": "2–3 недели"
+    },
+    {
+      "title": "Бухгалтерия и учёт",
+      "text": "Доходы, расходы и счета малого бизнеса без Excel и тетрадей.",
+      "includes": [
+        "Учёт доходов и расходов",
+        "Счета в PDF",
+        "Отчёты и графики"
+      ],
+      "term": "3 недели"
+    },
+    {
+      "title": "Система для логистики (TMS)",
+      "text": "Заказы, водители и маршруты: видно, где каждый груз и в каком он статусе.",
+      "includes": [
+        "Реестр заказов и грузов",
+        "Назначение водителей",
+        "Статусы доставки"
+      ],
+      "term": "4 недели"
+    },
+    {
+      "title": "Веб-касса для магазина и кафе",
+      "text": "Продажи, чеки и выручка за смену прямо в браузере.",
+      "includes": [
+        "Каталог товаров и штрихкоды",
+        "Печать чеков",
+        "Отчёты по сменам и кассирам"
+      ],
+      "term": "3–4 недели"
+    },
+    {
+      "title": "Склад и остатки",
+      "text": "Приход, расход и остатки товара, с напоминанием, когда что-то заканчивается.",
+      "includes": [
+        "Приход и расход",
+        "Уведомления о низком остатке",
+        "Выгрузка в Excel"
+      ],
+      "term": "3 недели"
+    },
+    {
+      "title": "Онлайн-запись клиентов",
+      "text": "Клиенты сами записываются в салон, клинику, барбершоп или зал на свободное время.",
+      "includes": [
+        "Календарь и свободные слоты",
+        "Напоминания в WhatsApp",
+        "Расписание сотрудников"
+      ],
+      "term": "2 недели"
+    },
+    {
+      "title": "Портал школы или курсов",
+      "text": "Ученики, группы, посещаемость и оценки, плюс кабинет для родителей.",
+      "includes": [
+        "Посещаемость и оценки",
+        "Кабинет родителя",
+        "Учёт оплат"
+      ],
+      "term": "4 недели"
+    },
+    {
+      "title": "AI-чатбот для бизнеса",
+      "text": "Отвечает клиентам на сайте по вашим материалам и передаёт сложные вопросы вам.",
+      "includes": [
+        "Обучен на ваших документах",
+        "Виджет на сайте",
+        "История и передача менеджеру"
+      ],
+      "term": "1–2 недели"
+    },
+    {
+      "title": "Заказы для кафе и ресторана",
+      "text": "Онлайн-меню с фото и заказы на доставку или самовывоз.",
+      "includes": [
+        "Меню с фото блюд",
+        "Доставка и самовывоз",
+        "Очередь заказов для кухни"
+      ],
+      "term": "2 недели"
+    },
+    {
+      "title": "Портал недвижимости",
+      "text": "Объявления с фото, поиск по карте и районам, заявки агентам.",
+      "includes": [
+        "Объявления и фотогалереи",
+        "Карта и фильтры по районам",
+        "Заявки агентам"
+      ],
+      "term": "4 недели"
+    },
+    {
+      "title": "Сайт вакансий",
+      "text": "Каталог вакансий, где компании находят сотрудников, а люди работу.",
+      "includes": [
+        "Поиск и фильтры вакансий",
+        "Отклики кандидатов",
+        "Кабинеты работодателей"
+      ],
+      "term": "3 недели"
+    },
+    {
+      "title": "Билеты на мероприятия",
+      "text": "Афиша, онлайн-продажа билетов и вход гостей по QR-коду.",
+      "includes": [
+        "Страницы мероприятий",
+        "Онлайн-оплата билетов",
+        "Вход по QR-коду"
+      ],
+      "term": "3 недели"
+    },
+    {
+      "title": "Приложение фитнес-тренера",
+      "text": "Программы тренировок, прогресс клиентов и связь с тренером.",
+      "includes": [
+        "Библиотека тренировок",
+        "Отслеживание прогресса",
+        "Чат с тренером"
+      ],
+      "term": "3 недели"
+    },
+    {
+      "title": "HR-портал для команды",
+      "text": "Сотрудники, отпуска и адаптация новичков в одном кабинете.",
+      "includes": [
+        "Справочник сотрудников",
+        "Заявки на отпуск",
+        "Чек-листы адаптации"
+      ],
+      "term": "3 недели"
+    },
+    {
+      "title": "Бизнес-аналитика",
+      "text": "Продажи, выручка и реклама на одной понятной панели.",
+      "includes": [
+        "Графики выручки",
+        "Импорт данных",
+        "Отчёты и выгрузка"
+      ],
+      "term": "3 недели"
+    },
+    {
+      "title": "Маркетплейс услуг",
+      "text": "Площадка, где клиенты находят местных мастеров и специалистов и оставляют заявки.",
+      "includes": [
+        "Профили специалистов",
+        "Отзывы и рейтинги",
+        "Заявки на услуги"
+      ],
+      "term": "4 недели"
+    }
+  ],
   services: services.map((s) => ({
     title: s.title,
     forWhom: s.forWhom,
@@ -158,6 +326,11 @@ const ru: SiteText = {
     writeWhatsapp: 'Написать в WhatsApp',
     servicesLabel: 'Услуги',
     servicesTitle: 'Какой сайт я могу сделать для вас',
+    projectsLabel: "Системы под ключ",
+    projectsTitle: "Приложения и системы для бизнеса",
+    projectsText: "Не только сайты: делаю рабочие системы для продаж, учёта, записи и команды. Цены «от», точную стоимость назову после обсуждения задачи.",
+    includes: "Включает",
+    term: "Срок",
     forWhom: 'Кому подходит',
     task: 'Какую задачу решает',
     cost: 'Стоимость',
@@ -263,6 +436,168 @@ const ky: SiteText = {
     { title: 'WhatsApp баскычы', text: 'Кардар сизге бир басуу менен жазат, билдирүү даяр турат.' },
     { title: 'Тексттерге жардам берем', text: 'Тексттер жок болсо — аларды сиз менен бирге жөнөкөй сөздөр менен түзөбүз.' },
   ],
+  projects: [
+    {
+      "title": "CRM-система",
+      "text": "Бардык кардарлар жана келишимдер бир жерде: сатуу бөлүмү кимге чалып, эмне сатарын көрүп турат.",
+      "includes": [
+        "Тарыхы менен кардар карточкалары",
+        "Келишимдер воронкасы",
+        "Менеджер жана админ ролдору"
+      ],
+      "term": "2–3 жума"
+    },
+    {
+      "title": "Бухгалтерия жана эсеп",
+      "text": "Чакан бизнестин кирешеси, чыгашасы жана эсептери Excel жана дептерсиз.",
+      "includes": [
+        "Киреше жана чыгаша эсеби",
+        "PDF эсептер",
+        "Отчёттор жана графиктер"
+      ],
+      "term": "3 жума"
+    },
+    {
+      "title": "Логистика системасы (TMS)",
+      "text": "Буйрутмалар, айдоочулар жана маршруттар: ар бир жүк кайда жана кандай абалда экени көрүнөт.",
+      "includes": [
+        "Буйрутмалар жана жүктөр реестри",
+        "Айдоочуларды дайындоо",
+        "Жеткирүү статустары"
+      ],
+      "term": "4 жума"
+    },
+    {
+      "title": "Дүкөн жана кафе үчүн веб-касса",
+      "text": "Сатуу, чектер жана сменадагы киреше түз браузерде.",
+      "includes": [
+        "Товар каталогу жана штрихкоддор",
+        "Чек басып чыгаруу",
+        "Смена жана кассир боюнча отчёттор"
+      ],
+      "term": "3–4 жума"
+    },
+    {
+      "title": "Кампа жана калдыктар",
+      "text": "Товардын кириши, чыгышы жана калдыгы, бир нерсе түгөнүп баратканда эскертүү менен.",
+      "includes": [
+        "Кириш жана чыгыш",
+        "Аз калган товар тууралуу эскертүү",
+        "Excelге түшүрүү"
+      ],
+      "term": "3 жума"
+    },
+    {
+      "title": "Кардарларды онлайн жазуу",
+      "text": "Кардарлар салонго, клиникага, барбершопко же залга бош убакытка өздөрү жазылышат.",
+      "includes": [
+        "Календарь жана бош убакыттар",
+        "WhatsAppтагы эскертүүлөр",
+        "Кызматкерлердин графиги"
+      ],
+      "term": "2 жума"
+    },
+    {
+      "title": "Мектеп же курстар порталы",
+      "text": "Окуучулар, топтор, катышуу жана баалар, ата-энелер үчүн кабинет менен.",
+      "includes": [
+        "Катышуу жана баалар",
+        "Ата-эненин кабинети",
+        "Төлөмдөрдү эсепке алуу"
+      ],
+      "term": "4 жума"
+    },
+    {
+      "title": "Бизнес үчүн AI-чатбот",
+      "text": "Сайтта кардарларга сиздин материалдар боюнча жооп берип, татаал суроолорду сизге өткөрөт.",
+      "includes": [
+        "Сиздин документтер боюнча үйрөтүлгөн",
+        "Сайттагы виджет",
+        "Тарых жана менеджерге өткөрүү"
+      ],
+      "term": "1–2 жума"
+    },
+    {
+      "title": "Кафе жана ресторан үчүн буйрутмалар",
+      "text": "Сүрөттөрү менен онлайн меню жана жеткирүү же өзү алып кетүү буйрутмалары.",
+      "includes": [
+        "Тамактардын сүрөтү менен меню",
+        "Жеткирүү жана өзү алып кетүү",
+        "Ашкана үчүн буйрутмалар кезеги"
+      ],
+      "term": "2 жума"
+    },
+    {
+      "title": "Кыймылсыз мүлк порталы",
+      "text": "Сүрөттөрү менен жарнамалар, карта жана райондор боюнча издөө, агенттерге арыздар.",
+      "includes": [
+        "Жарнамалар жана фотогалереялар",
+        "Карта жана райондор боюнча фильтр",
+        "Агенттерге арыздар"
+      ],
+      "term": "4 жума"
+    },
+    {
+      "title": "Вакансиялар сайты",
+      "text": "Компаниялар кызматкер, ал эми адамдар жумуш тапкан вакансиялар каталогу.",
+      "includes": [
+        "Вакансияларды издөө жана фильтрлер",
+        "Талапкерлердин жооптору",
+        "Иш берүүчүлөрдүн кабинеттери"
+      ],
+      "term": "3 жума"
+    },
+    {
+      "title": "Иш-чараларга билеттер",
+      "text": "Афиша, билеттерди онлайн сатуу жана конокторду QR-код менен киргизүү.",
+      "includes": [
+        "Иш-чаралардын барактары",
+        "Билеттерди онлайн төлөө",
+        "QR-код менен кирүү"
+      ],
+      "term": "3 жума"
+    },
+    {
+      "title": "Фитнес-машыктыруучунун тиркемеси",
+      "text": "Машыгуу программалары, кардарлардын прогресси жана машыктыруучу менен байланыш.",
+      "includes": [
+        "Машыгуулар китепканасы",
+        "Прогрессти көзөмөлдөө",
+        "Машыктыруучу менен чат"
+      ],
+      "term": "3 жума"
+    },
+    {
+      "title": "Команда үчүн HR-портал",
+      "text": "Кызматкерлер, өргүүлөр жана жаңы келгендердин адаптациясы бир кабинетте.",
+      "includes": [
+        "Кызматкерлер маалымдамасы",
+        "Өргүүгө арыздар",
+        "Адаптация чек-листтери"
+      ],
+      "term": "3 жума"
+    },
+    {
+      "title": "Бизнес-аналитика",
+      "text": "Сатуу, киреше жана жарнама бир түшүнүктүү панелде.",
+      "includes": [
+        "Киреше графиктери",
+        "Маалыматтарды импорттоо",
+        "Отчёттор жана түшүрүү"
+      ],
+      "term": "3 жума"
+    },
+    {
+      "title": "Кызматтар маркетплейси",
+      "text": "Кардарлар жергиликтүү усталарды жана адистерди таап, арыз калтырган аянтча.",
+      "includes": [
+        "Адистердин профилдери",
+        "Пикирлер жана рейтингдер",
+        "Кызматка арыздар"
+      ],
+      "term": "4 жума"
+    }
+  ],
   services: [
     {
       title: 'Бир сунуш үчүн лендинг',
@@ -362,6 +697,11 @@ const ky: SiteText = {
     writeWhatsapp: 'WhatsApp’ка жазуу',
     servicesLabel: 'Кызматтар',
     servicesTitle: 'Сиз үчүн кандай сайт жасай алам',
+    projectsLabel: "Ачкычка чейин системалар",
+    projectsTitle: "Бизнес үчүн тиркемелер жана системалар",
+    projectsText: "Сайттар гана эмес: сатуу, эсеп, жазуу жана команда үчүн иштеген системаларды жасайм. Баалар «баштап», так баасын тапшырманы талкуулагандан кийин айтам.",
+    includes: "Камтыйт",
+    term: "Мөөнөтү",
     forWhom: 'Кимге ылайыктуу',
     task: 'Кандай маселени чечет',
     cost: 'Баасы',
@@ -467,6 +807,168 @@ const en: SiteText = {
     { title: 'WhatsApp button', text: 'Clients message you in one tap, with the text already written.' },
     { title: 'Help with copy', text: 'No texts yet? We’ll write them together in plain language.' },
   ],
+  projects: [
+    {
+      "title": "CRM system",
+      "text": "All clients and deals in one place, so your sales team knows who to call and what to offer.",
+      "includes": [
+        "Client cards with history",
+        "Deal pipeline",
+        "Manager and admin roles"
+      ],
+      "term": "2–3 weeks"
+    },
+    {
+      "title": "Bookkeeping app",
+      "text": "Income, expenses and invoices for a small business, without spreadsheets or notebooks.",
+      "includes": [
+        "Income and expense tracking",
+        "PDF invoices",
+        "Reports and charts"
+      ],
+      "term": "3 weeks"
+    },
+    {
+      "title": "Logistics system (TMS)",
+      "text": "Orders, drivers and routes, with every shipment and its status in view.",
+      "includes": [
+        "Order and cargo register",
+        "Driver assignment",
+        "Delivery statuses"
+      ],
+      "term": "4 weeks"
+    },
+    {
+      "title": "Web POS for shops and cafés",
+      "text": "Sales, receipts and daily takings right in the browser.",
+      "includes": [
+        "Product catalogue and barcodes",
+        "Receipt printing",
+        "Shift and cashier reports"
+      ],
+      "term": "3–4 weeks"
+    },
+    {
+      "title": "Warehouse and stock",
+      "text": "Stock in, stock out and what is left, with alerts when something runs low.",
+      "includes": [
+        "Stock in and out",
+        "Low-stock alerts",
+        "Excel export"
+      ],
+      "term": "3 weeks"
+    },
+    {
+      "title": "Online booking",
+      "text": "Clients book a free slot at your salon, clinic, barbershop or gym on their own.",
+      "includes": [
+        "Calendar and free slots",
+        "WhatsApp reminders",
+        "Staff schedules"
+      ],
+      "term": "2 weeks"
+    },
+    {
+      "title": "School or course portal",
+      "text": "Students, groups, attendance and grades, plus a parent account.",
+      "includes": [
+        "Attendance and grades",
+        "Parent account",
+        "Payment tracking"
+      ],
+      "term": "4 weeks"
+    },
+    {
+      "title": "AI chatbot for business",
+      "text": "Answers clients on your site from your own materials and hands tricky questions to you.",
+      "includes": [
+        "Trained on your documents",
+        "Website widget",
+        "History and handover to a manager"
+      ],
+      "term": "1–2 weeks"
+    },
+    {
+      "title": "Café and restaurant ordering",
+      "text": "An online menu with photos and orders for delivery or pickup.",
+      "includes": [
+        "Menu with dish photos",
+        "Delivery and pickup",
+        "Kitchen order queue"
+      ],
+      "term": "2 weeks"
+    },
+    {
+      "title": "Real estate portal",
+      "text": "Listings with photos, map and district search, and enquiries to agents.",
+      "includes": [
+        "Listings and photo galleries",
+        "Map and district filters",
+        "Enquiries to agents"
+      ],
+      "term": "4 weeks"
+    },
+    {
+      "title": "Job board",
+      "text": "A vacancy catalogue where companies find staff and people find work.",
+      "includes": [
+        "Job search and filters",
+        "Candidate applications",
+        "Employer accounts"
+      ],
+      "term": "3 weeks"
+    },
+    {
+      "title": "Event ticketing",
+      "text": "Event listings, online ticket sales and QR-code entry for guests.",
+      "includes": [
+        "Event pages",
+        "Online ticket payment",
+        "QR-code entry"
+      ],
+      "term": "3 weeks"
+    },
+    {
+      "title": "Fitness coach app",
+      "text": "Workout plans, client progress and a direct line to the coach.",
+      "includes": [
+        "Workout library",
+        "Progress tracking",
+        "Chat with the coach"
+      ],
+      "term": "3 weeks"
+    },
+    {
+      "title": "HR portal for teams",
+      "text": "Staff records, leave requests and onboarding in one place.",
+      "includes": [
+        "Staff directory",
+        "Leave requests",
+        "Onboarding checklists"
+      ],
+      "term": "3 weeks"
+    },
+    {
+      "title": "Business analytics",
+      "text": "Sales, revenue and marketing numbers on one clear dashboard.",
+      "includes": [
+        "Revenue charts",
+        "Data import",
+        "Reports and export"
+      ],
+      "term": "3 weeks"
+    },
+    {
+      "title": "Local services marketplace",
+      "text": "A platform where clients find local specialists and send requests.",
+      "includes": [
+        "Specialist profiles",
+        "Reviews and ratings",
+        "Service requests"
+      ],
+      "term": "4 weeks"
+    }
+  ],
   services: [
     {
       title: 'Landing page for one offer',
@@ -566,6 +1068,11 @@ const en: SiteText = {
     writeWhatsapp: 'Message on WhatsApp',
     servicesLabel: 'Services',
     servicesTitle: 'What kind of website I can build for you',
+    projectsLabel: "Turnkey systems",
+    projectsTitle: "Business apps and systems",
+    projectsText: "Not just websites: I build working systems for sales, accounting, booking and teams. Prices are “from”; I’ll give the exact price after we discuss the task.",
+    includes: "Includes",
+    term: "Timeline",
     forWhom: 'Who it’s for',
     task: 'What it does',
     cost: 'Price',

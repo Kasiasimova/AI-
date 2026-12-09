@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { about, contacts, seller, services } from './content';
+import { texts } from './i18n';
 
 /*
  * Публичная оферта (/oferta) и политика конфиденциальности (/privacy).
@@ -63,6 +64,9 @@ function Oferta() {
       <ul className="mt-3 list-disc space-y-1.5 pl-6 leading-relaxed">
         {services.map((s) => (
           <li key={s.title}>создание сайта: «{s.title}»;</li>
+        ))}
+        {texts.ru.projects.map((p) => (
+          <li key={p.title}>разработка веб-системы или приложения: «{p.title}»;</li>
         ))}
         {about.extras.map((e) => (
           <li key={e.title}>консультация: «{e.title}».</li>
