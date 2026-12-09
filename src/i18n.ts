@@ -147,7 +147,7 @@ const ru: SiteText = {
       "term": "2–3 недели"
     },
     {
-      "title": "Бухгалтерия и учёт",
+      "title": "Бухгалтерия / учёт",
       "text": "Доходы, расходы и счета малого бизнеса без Excel и тетрадей.",
       "includes": [
         "Учёт доходов и расходов",
@@ -157,7 +157,17 @@ const ru: SiteText = {
       "term": "3 недели"
     },
     {
-      "title": "Система для логистики (TMS)",
+      "title": "Сайт компании",
+      "text": "Современный многостраничный сайт: услуги, портфолио, форма заявки.",
+      "includes": [
+        "Адаптивный дизайн",
+        "SEO и быстрая загрузка",
+        "Форма заявки"
+      ],
+      "term": "3–7 дней"
+    },
+    {
+      "title": "TMS — управление транспортом",
       "text": "Заказы, водители и маршруты: видно, где каждый груз и в каком он статусе.",
       "includes": [
         "Реестр заказов и грузов",
@@ -167,7 +177,7 @@ const ru: SiteText = {
       "term": "4 недели"
     },
     {
-      "title": "Веб-касса для магазина и кафе",
+      "title": "Веб-касса / POS",
       "text": "Продажи, чеки и выручка за смену прямо в браузере.",
       "includes": [
         "Каталог товаров и штрихкоды",
@@ -177,7 +187,7 @@ const ru: SiteText = {
       "term": "3–4 недели"
     },
     {
-      "title": "Склад и остатки",
+      "title": "Склад / инвентаризация",
       "text": "Приход, расход и остатки товара, с напоминанием, когда что-то заканчивается.",
       "includes": [
         "Приход и расход",
@@ -187,7 +197,7 @@ const ru: SiteText = {
       "term": "3 недели"
     },
     {
-      "title": "Онлайн-запись клиентов",
+      "title": "Система записи",
       "text": "Клиенты сами записываются в салон, клинику, барбершоп или зал на свободное время.",
       "includes": [
         "Календарь и свободные слоты",
@@ -197,7 +207,7 @@ const ru: SiteText = {
       "term": "2 недели"
     },
     {
-      "title": "Портал школы или курсов",
+      "title": "Портал школы / LMS",
       "text": "Ученики, группы, посещаемость и оценки, плюс кабинет для родителей.",
       "includes": [
         "Посещаемость и оценки",
@@ -207,7 +217,7 @@ const ru: SiteText = {
       "term": "4 недели"
     },
     {
-      "title": "AI-чатбот для бизнеса",
+      "title": "AI-чатбот / ассистент",
       "text": "Отвечает клиентам на сайте по вашим материалам и передаёт сложные вопросы вам.",
       "includes": [
         "Обучен на ваших документах",
@@ -217,7 +227,17 @@ const ru: SiteText = {
       "term": "1–2 недели"
     },
     {
-      "title": "Заказы для кафе и ресторана",
+      "title": "Интернет-магазин",
+      "text": "Каталог товаров, корзина и онлайн-оплата для локального бренда.",
+      "includes": [
+        "Карточки товаров и фильтры",
+        "Корзина и оформление заказа",
+        "Управление заказами"
+      ],
+      "term": "3 недели"
+    },
+    {
+      "title": "Заказы для ресторана",
       "text": "Онлайн-меню с фото и заказы на доставку или самовывоз.",
       "includes": [
         "Меню с фото блюд",
@@ -267,7 +287,17 @@ const ru: SiteText = {
       "term": "3 недели"
     },
     {
-      "title": "HR-портал для команды",
+      "title": "Бронирование туров",
+      "text": "Продажа туров с галереями направлений, датами и бронированием.",
+      "includes": [
+        "Каталог туров",
+        "Даты и свободные места",
+        "Заявки на бронирование"
+      ],
+      "term": "2 недели"
+    },
+    {
+      "title": "HR-портал команды",
       "text": "Сотрудники, отпуска и адаптация новичков в одном кабинете.",
       "includes": [
         "Справочник сотрудников",
@@ -285,6 +315,16 @@ const ru: SiteText = {
         "Отчёты и выгрузка"
       ],
       "term": "3 недели"
+    },
+    {
+      "title": "Портфолио специалиста",
+      "text": "Персональный сайт для фотографа, дизайнера или фрилансера.",
+      "includes": [
+        "Галереи проектов",
+        "Услуги и отзывы",
+        "Форма заявки"
+      ],
+      "term": "1 неделя"
     },
     {
       "title": "Маркетплейс услуг",
@@ -458,6 +498,16 @@ const ky: SiteText = {
       "term": "3 жума"
     },
     {
+      "title": "Компаниянын сайты",
+      "text": "Заманбап көп барактуу сайт: кызматтар, портфолио, өтүнмө формасы.",
+      "includes": [
+        "Адаптивдүү дизайн",
+        "SEO жана тез жүктөлүү",
+        "Өтүнмө формасы"
+      ],
+      "term": "3–7 күн"
+    },
+    {
       "title": "Логистика системасы (TMS)",
       "text": "Буйрутмалар, айдоочулар жана маршруттар: ар бир жүк кайда жана кандай абалда экени көрүнөт.",
       "includes": [
@@ -518,6 +568,16 @@ const ky: SiteText = {
       "term": "1–2 жума"
     },
     {
+      "title": "Интернет-дүкөн",
+      "text": "Жергиликтүү бренд үчүн товарлар каталогу, себет жана онлайн төлөм.",
+      "includes": [
+        "Товар карточкалары жана чыпкалар",
+        "Себет жана заказ берүү",
+        "Заказдарды башкаруу"
+      ],
+      "term": "3 жума"
+    },
+    {
       "title": "Кафе жана ресторан үчүн буйрутмалар",
       "text": "Сүрөттөрү менен онлайн меню жана жеткирүү же өзү алып кетүү буйрутмалары.",
       "includes": [
@@ -568,6 +628,16 @@ const ky: SiteText = {
       "term": "3 жума"
     },
     {
+      "title": "Турларды брондоо",
+      "text": "Багыттардын галереялары, даталар жана брондоо менен турларды сатуу.",
+      "includes": [
+        "Турлар каталогу",
+        "Даталар жана бош орундар",
+        "Брондоо өтүнмөлөрү"
+      ],
+      "term": "2 жума"
+    },
+    {
       "title": "Команда үчүн HR-портал",
       "text": "Кызматкерлер, өргүүлөр жана жаңы келгендердин адаптациясы бир кабинетте.",
       "includes": [
@@ -586,6 +656,16 @@ const ky: SiteText = {
         "Отчёттор жана түшүрүү"
       ],
       "term": "3 жума"
+    },
+    {
+      "title": "Адистин портфолиосу",
+      "text": "Фотограф, дизайнер же фрилансер үчүн жеке сайт.",
+      "includes": [
+        "Долбоорлордун галереялары",
+        "Кызматтар жана пикирлер",
+        "Өтүнмө формасы"
+      ],
+      "term": "1 жума"
     },
     {
       "title": "Кызматтар маркетплейси",
@@ -829,6 +909,16 @@ const en: SiteText = {
       "term": "3 weeks"
     },
     {
+      "title": "Company website",
+      "text": "A modern multi-page website: services, portfolio and a request form.",
+      "includes": [
+        "Responsive design",
+        "SEO and fast loading",
+        "Request form"
+      ],
+      "term": "3–7 days"
+    },
+    {
       "title": "Logistics system (TMS)",
       "text": "Orders, drivers and routes, with every shipment and its status in view.",
       "includes": [
@@ -889,6 +979,16 @@ const en: SiteText = {
       "term": "1–2 weeks"
     },
     {
+      "title": "Online store",
+      "text": "Product catalog, cart and online payment for a local brand.",
+      "includes": [
+        "Product cards and filters",
+        "Cart and checkout",
+        "Order management"
+      ],
+      "term": "3 weeks"
+    },
+    {
       "title": "Café and restaurant ordering",
       "text": "An online menu with photos and orders for delivery or pickup.",
       "includes": [
@@ -939,6 +1039,16 @@ const en: SiteText = {
       "term": "3 weeks"
     },
     {
+      "title": "Tour booking",
+      "text": "Sell tours with destination galleries, dates and booking.",
+      "includes": [
+        "Tour catalog",
+        "Dates and available spots",
+        "Booking requests"
+      ],
+      "term": "2 weeks"
+    },
+    {
       "title": "HR portal for teams",
       "text": "Staff records, leave requests and onboarding in one place.",
       "includes": [
@@ -957,6 +1067,16 @@ const en: SiteText = {
         "Reports and export"
       ],
       "term": "3 weeks"
+    },
+    {
+      "title": "Specialist portfolio",
+      "text": "A personal website for a photographer, designer or freelancer.",
+      "includes": [
+        "Project galleries",
+        "Services and reviews",
+        "Request form"
+      ],
+      "term": "1 week"
     },
     {
       "title": "Local services marketplace",
