@@ -690,7 +690,8 @@ export default function App() {
                   <div className="border-b border-line bg-surface p-5">
                     {project.video ? (
                       <video
-                        src={`/systems/${String(i + 1).padStart(2, '0')}.mp4`}
+                        key={lang}
+                        src={`/systems/${String(i + 1).padStart(2, '0')}-${lang}.mp4`}
                         poster={`/systems/${String(i + 1).padStart(2, '0')}.webp`}
                         autoPlay
                         muted
