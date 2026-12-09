@@ -13,6 +13,23 @@ export const contacts = {
   instagramUrl: 'https://www.instagram.com/kasi_sarlbk/',
 };
 
+/*
+ * Реквизиты ИП — из свидетельства о регистрации ИП (ГНС КР, 04.02.2026).
+ * Нужны для публичной оферты и для подключения Freedom Pay.
+ * email оставлен пустым, пока Kasi не подтвердит адрес для клиентов: пустое поле не показывается.
+ */
+export const seller = {
+  fullName: 'Сарылбек кызы Касиет',
+  title: 'Индивидуальный предприниматель Сарылбек кызы Касиет',
+  short: 'ИП Сарылбек кызы Касиет',
+  inn: '12107199301806',
+  regNumber: '010-2026-169-105',
+  regDate: '04.02.2026',
+  address: 'Кыргызская Республика, Чуйская обл., Московский р-н, Телекский а/о, Телек, ул. Токтогула, д. 56',
+  phone: '+996 506 633 233',
+  email: '',
+};
+
 export const whatsappUrl = `https://wa.me/${contacts.whatsappNumber}?text=${encodeURIComponent(
   contacts.whatsappMessage,
 )}`;

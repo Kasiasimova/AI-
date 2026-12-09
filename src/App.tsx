@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { about, contacts, payment, portfolio, services, whatsappWith } from './content';
+import { about, contacts, payment, portfolio, seller, services, whatsappWith } from './content';
 import { LANGS, priceOf, priceParts, type Lang } from './i18n';
 import { useLang } from './lang';
 import ChatBot from './ChatBot';
@@ -759,7 +759,42 @@ export default function App() {
         </p>
       )}
       <footer className="px-5 pb-10 text-center text-sm text-ink-muted sm:px-8">
-        © {new Date().getFullYear()} {about.name} · {contacts.instagramHandle}
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-5">
+          <div className="flex flex-col items-center gap-2">
+            <p className="text-xs font-bold uppercase tracking-wider">{ui.weAccept}</p>
+            <div className="flex items-center gap-3">
+              {[
+                ['visa', 'Visa'],
+                ['mastercard', 'Mastercard'],
+                ['elcard', 'Элкарт'],
+              ].map(([file, name]) => (
+                <span key={file} className="flex h-10 w-16 items-center justify-center rounded-lg bg-white px-2 shadow-sm">
+                  <img src={`/pay/${file}.svg`} alt={name} className="max-h-6 w-auto" loading="lazy" />
+                </span>
+              ))}
+            </div>
+          </div>
+          <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2 font-semibold">
+            <a href="/oferta" className="underline-offset-4 hover:text-ink hover:underline">{ui.offer}</a>
+            <a href="/privacy" className="underline-offset-4 hover:text-ink hover:underline">{ui.privacy}</a>
+          </nav>
+          <div className="space-y-1 leading-relaxed">
+            <p>{seller.short} · {ui.inn} {seller.inn}</p>
+            <p>{seller.address}</p>
+            <p>
+              <a href={`tel:${seller.phone.replace(/ /g, '')}`} className="hover:text-ink">{seller.phone}</a>
+              {seller.email && (
+                <>
+                  {' · '}
+                  <a href={`mailto:${seller.email}`} className="hover:text-ink">{seller.email}</a>
+                </>
+              )}
+              {' · '}
+              {contacts.instagramHandle}
+            </p>
+          </div>
+          <p>© {new Date().getFullYear()} {about.name}</p>
+        </div>
       </footer>
     </div>
   );

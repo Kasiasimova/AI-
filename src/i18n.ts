@@ -74,6 +74,10 @@ export type SiteText = {
     paidMsgGeneric: string;
     close: string;
     stripeNote: string;
+    offer: string;
+    privacy: string;
+    weAccept: string;
+    inn: string;
     perHour: (price: string) => string;
     marquee: string[];
   };
@@ -175,6 +179,10 @@ const ru: SiteText = {
     paidMsgGeneric: 'Здравствуйте! Я оплатил(а) услугу на сайте. Давайте обсудим детали проекта.',
     close: 'Закрыть',
     stripeNote: 'Тестовый режим оплаты Stripe: деньги не списываются. Карта для проверки 4242 4242 4242 4242.',
+    offer: 'Публичная оферта',
+    privacy: 'Политика конфиденциальности',
+    weAccept: 'Принимаем к оплате',
+    inn: 'ИНН',
     perHour: (p) => p,
     marquee: [
       'Лендинги',
@@ -365,6 +373,10 @@ const ky: SiteText = {
     paidMsgGeneric: 'Саламатсызбы! Сайтта кызмат үчүн төлөдүм. Долбоордун деталдарын талкуулайлы.',
     close: 'Жабуу',
     stripeNote: 'Stripe төлөмүнүн тест режими: акча чегерилбейт. Текшерүү үчүн карта 4242 4242 4242 4242.',
+    offer: 'Коомдук оферта',
+    privacy: 'Купуялык саясаты',
+    weAccept: 'Төлөмгө кабыл алабыз',
+    inn: 'ИНН',
     perHour: (p) => p,
     marquee: [
       'Лендингдер',
@@ -555,6 +567,10 @@ const en: SiteText = {
     paidMsgGeneric: 'Hello! I’ve paid for a service on your website. Let’s discuss the project details.',
     close: 'Close',
     stripeNote: 'Stripe test mode: no money is charged. Test card 4242 4242 4242 4242.',
+    offer: 'Public offer',
+    privacy: 'Privacy policy',
+    weAccept: 'We accept',
+    inn: 'Tax ID (INN)',
     perHour: (p) => p,
     marquee: [
       'Landing pages',
