@@ -13,6 +13,23 @@ export const contacts = {
   instagramUrl: 'https://www.instagram.com/kasi_sarlbk/',
 };
 
+/*
+ * Реквизиты ИП — из свидетельства о регистрации ИП (ГНС КР, 04.02.2026).
+ * Нужны для публичной оферты и для подключения оплаты.
+ * email оставлен пустым, пока Kasi не подтвердит адрес для клиентов: пустое поле не показывается.
+ */
+export const seller = {
+  fullName: 'Сарылбек кызы Касиет',
+  title: 'Индивидуальный предприниматель Сарылбек кызы Касиет',
+  short: 'ИП Сарылбек кызы Касиет',
+  inn: '12107199301806',
+  regNumber: '010-2026-169-105',
+  regDate: '04.02.2026',
+  address: 'Кыргызская Республика, Чуйская обл., Московский р-н, Телекский а/о, Телек, ул. Токтогула, д. 56',
+  phone: '+996 506 633 233',
+  email: '',
+};
+
 export const whatsappUrl = `https://wa.me/${contacts.whatsappNumber}?text=${encodeURIComponent(
   contacts.whatsappMessage,
 )}`;
@@ -41,11 +58,16 @@ export const payment = {
    *   'whatsapp'    — открывает WhatsApp с готовым сообщением;
    *   'finik-link'  — ведёт на finikPaymentUrl;
    *   'stripe-test' — тестовая оплата картой через Stripe (деньги не списываются).
+ *   'finik-qr'    — QR Finik (ELQR): клиент платит из приложения любого банка КР и сам вводит сумму.
+ *                   Работает только в сомах (RU/KG). На английской версии кнопка ведёт в WhatsApp.
    *                   Нужен ключ STRIPE_SECRET_KEY=sk_test_... в настройках Vercel.
    */
-  provider: 'stripe-test' as 'whatsapp' | 'finik-link' | 'stripe-test',
+  provider: 'finik-qr' as 'whatsapp' | 'finik-link' | 'stripe-test' | 'finik-qr',
   stripeCurrency: 'usd',
   finikPaymentUrl: '',
+  // Ссылка на оплату Finik «ИП Касиет Сарылбек кызы» (из приложения Finik): страница с выбором банка и QR, свободная сумма.
+  finikQrUrl: 'https://qr.finik.kg/0dea9da6-040d-491a-9d09-3556ec505cfa?type=t',
+  finikQrImage: '/pay/finik-qr.png',
   title: 'Как проходит оплата',
   points: [
     'Сначала обсуждаем задачу, и я называю точную стоимость вашего сайта.',

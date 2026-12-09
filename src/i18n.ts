@@ -74,6 +74,16 @@ export type SiteText = {
     paidMsgGeneric: string;
     close: string;
     stripeNote: string;
+    offer: string;
+    privacy: string;
+    weAccept: string;
+    inn: string;
+    qrTitle: string;
+    qrAmount: string;
+    qrSteps: string[];
+    qrOpenBank: string;
+    qrSendReceipt: string;
+    qrPaidMsg: (title: string, price: string) => string;
     perHour: (price: string) => string;
     marquee: string[];
   };
@@ -175,6 +185,20 @@ const ru: SiteText = {
     paidMsgGeneric: 'Здравствуйте! Я оплатил(а) услугу на сайте. Давайте обсудим детали проекта.',
     close: 'Закрыть',
     stripeNote: 'Тестовый режим оплаты Stripe: деньги не списываются. Карта для проверки 4242 4242 4242 4242.',
+    offer: 'Публичная оферта',
+    privacy: 'Политика конфиденциальности',
+    weAccept: 'Принимаем к оплате',
+    inn: 'ИНН',
+    qrTitle: 'Оплата по QR',
+    qrAmount: 'Сумма к оплате',
+    qrSteps: [
+      'С телефона: нажмите «Открыть приложение банка» и выберите свой банк. С компьютера: отсканируйте QR камерой в приложении банка.',
+      'Введите сумму. Если с Kasi согласовали другую стоимость, введите её.',
+      'Подтвердите платёж и нажмите «Отправить чек в WhatsApp».',
+    ],
+    qrOpenBank: 'Открыть приложение банка',
+    qrSendReceipt: 'Отправить чек в WhatsApp',
+    qrPaidMsg: (title, price) => `Здравствуйте! Я оплатил(а) по QR «${title}» на сумму ${price}. Отправляю чек.`,
     perHour: (p) => p,
     marquee: [
       'Лендинги',
@@ -365,6 +389,20 @@ const ky: SiteText = {
     paidMsgGeneric: 'Саламатсызбы! Сайтта кызмат үчүн төлөдүм. Долбоордун деталдарын талкуулайлы.',
     close: 'Жабуу',
     stripeNote: 'Stripe төлөмүнүн тест режими: акча чегерилбейт. Текшерүү үчүн карта 4242 4242 4242 4242.',
+    offer: 'Коомдук оферта',
+    privacy: 'Купуялык саясаты',
+    weAccept: 'Төлөмгө кабыл алабыз',
+    inn: 'ИНН',
+    qrTitle: 'QR аркылуу төлөө',
+    qrAmount: 'Төлөнө турган сумма',
+    qrSteps: [
+      'Телефондон: «Банк тиркемесин ачуу» баскычын басып, банкыңызды тандаңыз. Компьютерден: банк тиркемесиндеги камера менен QRды сканерлеңиз.',
+      'Сумманы жазыңыз. Эгер Kasi менен башка баа макулдашылса, ошону жазыңыз.',
+      'Төлөмдү ырастап, «Чекти WhatsAppка жөнөтүү» баскычын басыңыз.',
+    ],
+    qrOpenBank: 'Банк тиркемесин ачуу',
+    qrSendReceipt: 'Чекти WhatsAppка жөнөтүү',
+    qrPaidMsg: (title, price) => `Саламатсызбы! «${title}» үчүн QR аркылуу ${price} төлөдүм. Чекти жөнөтөм.`,
     perHour: (p) => p,
     marquee: [
       'Лендингдер',
@@ -555,6 +593,20 @@ const en: SiteText = {
     paidMsgGeneric: 'Hello! I’ve paid for a service on your website. Let’s discuss the project details.',
     close: 'Close',
     stripeNote: 'Stripe test mode: no money is charged. Test card 4242 4242 4242 4242.',
+    offer: 'Public offer',
+    privacy: 'Privacy policy',
+    weAccept: 'We accept',
+    inn: 'Tax ID (INN)',
+    qrTitle: 'Pay by QR',
+    qrAmount: 'Amount to pay',
+    qrSteps: [
+      'On a phone: tap “Open bank app” and choose your bank. On a computer: scan the QR with your bank app.',
+      'Enter the amount. If you agreed on a different price with Kasi, enter that.',
+      'Confirm the payment and tap “Send receipt on WhatsApp”.',
+    ],
+    qrOpenBank: 'Open bank app',
+    qrSendReceipt: 'Send receipt on WhatsApp',
+    qrPaidMsg: (title, price) => `Hello! I paid “${title}” by QR, amount ${price}. Sending the receipt.`,
     perHour: (p) => p,
     marquee: [
       'Landing pages',

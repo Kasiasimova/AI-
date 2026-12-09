@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import { LangProvider } from './lang.tsx';
+import { LegalPage, legalKindFromPath } from './Legal.tsx';
 import './index.css';
 
 // Просмотр вариантов оформления: ?theme=sunset | burgundy | green | dark | light | warm | lavender | mono | ocean | blush
@@ -17,10 +18,16 @@ try {
   document.documentElement.dataset.mode = 'light';
 }
 
+const legalKind = legalKindFromPath(window.location.pathname);
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <LangProvider>
-      <App />
-    </LangProvider>
+    {legalKind ? (
+      <LegalPage kind={legalKind} />
+    ) : (
+      <LangProvider>
+        <App />
+      </LangProvider>
+    )}
   </StrictMode>
 );

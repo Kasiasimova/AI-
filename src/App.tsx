@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { about, contacts, payment, portfolio, services, whatsappWith } from './content';
+import { createPortal } from 'react-dom';
+import { about, contacts, payment, portfolio, seller, services, whatsappWith } from './content';
 import { LANGS, priceOf, priceParts, type Lang } from './i18n';
 import { useLang } from './lang';
 import ChatBot from './ChatBot';
@@ -94,14 +95,94 @@ function Section({
   );
 }
 
-function PrepayButton({ index, title, price, full = false }: { index: number | string; title: string; price: string; full?: boolean }) {
+function FinikQrDialog({ title, price, onClose }: { title: string; price: string; onClose: () => void }) {
   const { t } = useLang();
+  const ui = t.ui;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-3 sm:items-center"
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={ui.qrTitle}
+        className="chat-panel max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl bg-card p-6 text-left text-ink shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-wider text-accent">{ui.qrTitle}</p>
+            <p className="mt-1 text-lg font-extrabold leading-snug">{title}</p>
+          </div>
+          <button type="button" onClick={onClose} aria-label={ui.close} className="rounded-full px-2 text-2xl leading-none text-ink-muted hover:text-ink">
+            ×
+          </button>
+        </div>
+        <p className="mt-4 rounded-2xl bg-surface px-4 py-3">
+          <span className="text-sm text-ink-muted">{ui.qrAmount}: </span>
+          <span className="text-xl font-extrabold">{price}</span>
+        </p>
+        <img
+          src={payment.finikQrImage}
+          alt="QR Finik"
+          className="mx-auto mt-4 w-56 rounded-2xl bg-white p-2"
+          width={224}
+          height={224}
+        />
+        <a
+          href={payment.finikQrUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 flex w-full items-center justify-center rounded-full bg-accent px-5 py-3 font-bold text-white transition hover:opacity-90"
+        >
+          {ui.qrOpenBank}
+        </a>
+        <ol className="mt-5 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-ink-muted">
+          {ui.qrSteps.map((step, i) => (
+            <li key={i}>{step}</li>
+          ))}
+        </ol>
+        <a
+          href={whatsappWith(ui.qrPaidMsg(title, price))}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-5 flex w-full items-center justify-center rounded-full border-2 border-accent px-5 py-3 font-bold text-accent transition hover:bg-accent hover:text-white"
+        >
+          {ui.qrSendReceipt}
+        </a>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+function PrepayButton({ index, title, price, full = false }: { index: number | string; title: string; price: string; full?: boolean }) {
+  const { t, lang } = useLang();
+  const [qrOpen, setQrOpen] = useState(false);
   const orderLink = prepaymentLink(t.ui.orderMessage(title, t.ui.from(price)));
   const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
   const [error, setError] = useState('');
   const className =
     'mt-5 inline-flex w-full items-center justify-center rounded-full border-2 border-accent px-5 py-3 font-bold text-accent transition hover:bg-accent hover:text-white disabled:opacity-60';
   const label = full || payment.prepaymentPercent >= 100 ? t.ui.pay : t.ui.prepay(payment.prepaymentPercent);
+
+  if (payment.provider === 'finik-qr' && lang !== 'en' && payment.finikQrUrl) {
+    return (
+      <>
+        <button type="button" onClick={() => setQrOpen(true)} className={className}>
+          {label}
+        </button>
+        {qrOpen && <FinikQrDialog title={title} price={price} onClose={() => setQrOpen(false)} />}
+      </>
+    );
+  }
 
   if (payment.provider !== 'stripe-test') {
     return (
@@ -759,7 +840,44 @@ export default function App() {
         </p>
       )}
       <footer className="px-5 pb-10 text-center text-sm text-ink-muted sm:px-8">
-        © {new Date().getFullYear()} {about.name} · {contacts.instagramHandle}
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-5">
+          {payment.provider !== 'finik-qr' && (
+          <div className="flex flex-col items-center gap-2">
+            <p className="text-xs font-bold uppercase tracking-wider">{ui.weAccept}</p>
+            <div className="flex items-center gap-3">
+              {[
+                ['visa', 'Visa'],
+                ['mastercard', 'Mastercard'],
+                ['elcard', 'Элкарт'],
+              ].map(([file, name]) => (
+                <span key={file} className="flex h-10 w-16 items-center justify-center rounded-lg bg-white px-2 shadow-sm">
+                  <img src={`/pay/${file}.svg`} alt={name} className="max-h-6 w-auto" loading="lazy" />
+                </span>
+              ))}
+            </div>
+          </div>
+          )}
+          <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2 font-semibold">
+            <a href="/oferta" className="underline-offset-4 hover:text-ink hover:underline">{ui.offer}</a>
+            <a href="/privacy" className="underline-offset-4 hover:text-ink hover:underline">{ui.privacy}</a>
+          </nav>
+          <div className="space-y-1 leading-relaxed">
+            <p>{seller.short} · {ui.inn} {seller.inn}</p>
+            <p>{seller.address}</p>
+            <p>
+              <a href={`tel:${seller.phone.replace(/ /g, '')}`} className="hover:text-ink">{seller.phone}</a>
+              {seller.email && (
+                <>
+                  {' · '}
+                  <a href={`mailto:${seller.email}`} className="hover:text-ink">{seller.email}</a>
+                </>
+              )}
+              {' · '}
+              {contacts.instagramHandle}
+            </p>
+          </div>
+          <p>© {new Date().getFullYear()} {about.name}</p>
+        </div>
       </footer>
     </div>
   );
