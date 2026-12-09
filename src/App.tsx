@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { about, contacts, payment, portfolio, projects, seller, services, whatsappWith } from './content';
 import { LANGS, priceOf, priceParts, type Lang } from './i18n';
@@ -433,6 +433,47 @@ function useReveal() {
   }, []);
 }
 
+/** Видео услуги: грузится и играет, только когда карточка на экране. */
+function SystemVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || typeof IntersectionObserver === 'undefined') {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setNear(true);
+          v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      },
+      { rootMargin: '200px' },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, [src]);
+  return (
+    <video
+      ref={ref}
+      key={src}
+      src={near ? src : undefined}
+      poster={poster}
+      muted
+      loop
+      playsInline
+      autoPlay={near}
+      preload="none"
+      aria-label={label}
+      className="aspect-video w-full rounded-xl object-cover shadow-md"
+    />
+  );
+}
+
 export default function App() {
   useReveal();
   const { lang, t } = useLang();
@@ -535,31 +576,28 @@ export default function App() {
             </div>
 
             {/* Карточка-меню: услуги с ценами и быстрые кнопки связи */}
-            <div className="hero-rise hero-rise-2 relative mx-auto w-full max-w-md">
+            <div className="hero-rise hero-rise-2 relative mx-auto w-full max-w-lg">
               <div aria-hidden="true" className="hero-card-glow absolute -inset-4 rounded-[2.75rem] sm:-inset-6" />
               <div className="glass relative rounded-[2rem] border border-line bg-card p-5 shadow-xl shadow-ink/5 sm:p-6">
-                <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">{ui.chooseFormat}</p>
-                <ul className="mt-4 space-y-2.5">
-                  {services.map((service, i) => (
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">{ui.chooseFormat}</p>
+                  <span className="rounded-full border border-line px-2 py-0.5 text-xs font-semibold text-ink-muted">{t.projects.length}</span>
+                </div>
+                <ol className="mt-4 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                  {t.projects.map((item, i) => (
                     <li key={i}>
                       <a
-                        href={`#service-${i}`}
-                        className="group flex items-center justify-between gap-4 rounded-2xl bg-surface px-4 py-3.5 transition hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
+                        href={`#system-${i}`}
+                        className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[15px] leading-snug transition hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent"
                       >
-                        <span>
-                          <span className="block font-bold leading-snug">{t.services[i].title}</span>
-                          <span className="mt-0.5 block text-[15px] text-ink-muted">{ui.from(priceOf(service, lang))}</span>
+                        <span className={`w-5 shrink-0 text-xs font-bold tabular-nums ${['text-emerald-500', 'text-sky-500', 'text-amber-500'][i % 3]}`}>
+                          {String(i + 1).padStart(2, '0')}
                         </span>
-                        <span
-                          aria-hidden="true"
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card text-lg text-accent transition group-hover:bg-accent group-hover:text-white"
-                        >
-                          →
-                        </span>
+                        <span className="font-semibold">{item.title}</span>
                       </a>
                     </li>
                   ))}
-                </ul>
+                </ol>
                 <div className="mt-5 grid gap-2.5">
                   <a
                     href={whatsappWith(t.whatsappMessage)}
@@ -689,7 +727,26 @@ export default function App() {
             {projects.map((project, i) => {
               const item = t.projects[i];
               return (
-                <article key={i} id={`system-${i}`} className="reveal lift scroll-mt-24 flex flex-col rounded-3xl border border-line bg-card p-6">
+                <article key={i} id={`system-${i}`} className="reveal lift scroll-mt-24 flex flex-col overflow-hidden rounded-3xl border border-line bg-card">
+                  <div className="border-b border-line bg-surface p-5">
+                    {project.video ? (
+                      <SystemVideo
+                        src={`/systems/${String(i + 1).padStart(2, '0')}-${lang}.mp4`}
+                        poster={`/systems/${String(i + 1).padStart(2, '0')}.jpg`}
+                        label={item.title}
+                      />
+                    ) : (
+                    <img
+                      src={`/systems/${String(i + 1).padStart(2, '0')}.webp`}
+                      alt={item.title}
+                      loading="lazy"
+                      width={720}
+                      height={440}
+                      className="aspect-[18/11] w-full rounded-xl object-cover shadow-md"
+                    />
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col p-6">
                   <h3 className="text-xl font-extrabold leading-snug">{item.title}</h3>
                   <p className="mt-2 leading-relaxed text-ink-muted">{item.text}</p>
                   <p className="mt-4 text-sm font-bold uppercase tracking-wider text-ink-muted">{ui.includes}</p>
@@ -703,12 +760,24 @@ export default function App() {
                   </ul>
                   <div className="mt-auto pt-5">
                     <div className="flex items-end justify-between gap-3 border-t border-line pt-4">
-                      <p className="text-2xl font-extrabold">{ui.from(priceParts(project, lang)[0])}</p>
+                      <div>
+                        {lang !== 'ky' && <p className="text-sm text-ink-muted">{ui.from('').trim()}</p>}
+                        <p className="text-3xl font-extrabold">
+                          ${project.price.toLocaleString('en-US')}
+                          {lang === 'ky' && <span className="ml-1 text-base font-semibold text-ink-muted">баштап</span>}
+                        </p>
+                        {lang !== 'en' && (
+                          <p className="text-sm font-semibold text-ink-muted">≈ {priceParts(project, lang)[0]}</p>
+                        )}
+                      </div>
                       <p className="text-right text-sm text-ink-muted">
-                        {ui.term}: <span className="font-semibold text-ink">{item.term}</span>
+                        {ui.term}
+                        <br />
+                        <span className="text-base font-bold text-ink">🕑 {item.term}</span>
                       </p>
                     </div>
                     <PrepayButton index={`system-${i}`} title={item.title} price={priceOf(project, lang)} />
+                  </div>
                   </div>
                 </article>
               );
