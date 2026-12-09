@@ -688,6 +688,19 @@ export default function App() {
               return (
                 <article key={i} id={`system-${i}`} className="reveal lift scroll-mt-24 flex flex-col overflow-hidden rounded-3xl border border-line bg-card">
                   <div className="border-b border-line bg-surface p-5">
+                    {project.video ? (
+                      <video
+                        src={`/systems/${String(i + 1).padStart(2, '0')}.mp4`}
+                        poster={`/systems/${String(i + 1).padStart(2, '0')}.webp`}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        aria-label={item.title}
+                        className="aspect-[18/11] w-full rounded-xl object-cover shadow-md"
+                      />
+                    ) : (
                     <img
                       src={`/systems/${String(i + 1).padStart(2, '0')}.webp`}
                       alt={item.title}
@@ -696,6 +709,7 @@ export default function App() {
                       height={440}
                       className="aspect-[18/11] w-full rounded-xl object-cover shadow-md"
                     />
+                    )}
                   </div>
                   <div className="flex flex-1 flex-col p-6">
                   <h3 className="text-xl font-extrabold leading-snug">{item.title}</h3>

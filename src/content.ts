@@ -148,8 +148,8 @@ export const services = [
  * Системы и приложения под ключ. Цены «от» в долларах — как на getforce.org/projects (09.12.2026),
  * в сомах — по курсу НБКР 87,45, округлено до 1000. Тексты на трёх языках — в i18n.ts (projects).
  */
-export const projects = [
-  { price: 500, priceSom: 44000 },
+export const projects: { price: number; priceSom: number; video?: boolean }[] = [
+  { price: 500, priceSom: 44000, video: true },
   { price: 600, priceSom: 52000 },
   { price: 250, priceSom: 22000 },
   { price: 900, priceSom: 79000 },
