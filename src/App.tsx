@@ -692,14 +692,14 @@ export default function App() {
                       <video
                         key={lang}
                         src={`/systems/${String(i + 1).padStart(2, '0')}-${lang}.mp4`}
-                        poster={`/systems/${String(i + 1).padStart(2, '0')}.webp`}
+                        poster={`/systems/${String(i + 1).padStart(2, '0')}.jpg`}
                         autoPlay
                         muted
                         loop
                         playsInline
                         preload="metadata"
                         aria-label={item.title}
-                        className="aspect-[18/11] w-full rounded-xl object-cover shadow-md"
+                        className="aspect-video w-full rounded-xl object-cover shadow-md"
                       />
                     ) : (
                     <img
