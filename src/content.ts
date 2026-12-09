@@ -16,7 +16,7 @@ export const contacts = {
 /*
  * Реквизиты ИП — из свидетельства о регистрации ИП (ГНС КР, 04.02.2026).
  * Нужны для публичной оферты и для подключения оплаты.
- * email оставлен пустым, пока Kasi не подтвердит адрес для клиентов: пустое поле не показывается.
+ * email для клиентов подтвердила Kasi 09.12.2026. Пустое поле не показывается.
  */
 export const seller = {
   fullName: 'Сарылбек кызы Касиет',
@@ -27,7 +27,7 @@ export const seller = {
   regDate: '04.02.2026',
   address: 'Кыргызская Республика, Чуйская обл., Московский р-н, Телекский а/о, Телек, ул. Токтогула, д. 56',
   phone: '+996 506 633 233',
-  email: '',
+  email: 'asimovakasi@gmail.com',
 };
 
 export const whatsappUrl = `https://wa.me/${contacts.whatsappNumber}?text=${encodeURIComponent(
