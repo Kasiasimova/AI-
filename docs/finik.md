@@ -11,7 +11,7 @@
 | `FINIK_PRIVATE_KEY` | текст `finik_prod_private.pem` | текст `finik_private.pem` |
 | `FINIK_ENV` | не задаётся | `beta` |
 
-После изменения переменных нужен Redeploy.
+После изменения переменных нужен Redeploy: Vercel → Deployments → верхняя строка Production → ⋯ → Redeploy. Если Vercel пишет, что есть более свежее развертывание, выберите в списке самое новое.
 
 Ключи создаются на странице `/finik-keys.html` (тест) или `/finik-keys.html?prod` (боевые). Публичный ключ отправляется в Finik, приватный вставляется только в Vercel.
 
