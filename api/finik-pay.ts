@@ -12,7 +12,7 @@
  * Документация: https://www.finik.kg/documentation/web-sdk/integration/
  */
 import { createPrivateKey, createPublicKey, randomUUID } from 'node:crypto';
-import { sign } from './_finik-sign.js';
+import { canonical, sign } from './_finik-sign.js';
 import { about, payment, projects, services } from '../src/content.js';
 
 type Req = { method?: string; body?: unknown; headers: Record<string, string | string[] | undefined> };
@@ -122,6 +122,12 @@ export default async function handler(req: Req, res: Res) {
   } catch {
     /* не важно */
   }
-  return res.status(502).json({ error: 'finik-error', status: r.status, detail: text.slice(0, 300), env: apiHost, keyTail });
+  // Для поддержки Finik: строка подписи и заголовки, API-ключ замаскирован.
+  const mask = (v: string) => v.replaceAll(apiKey, `${apiKey.slice(0, 4)}…${apiKey.slice(-2)}`);
+  const signed = mask(canonical({ method: 'POST', path: '/v1/payment', host: apiHost, headers, body: payload }));
+  const sentHeaders = { 'content-type': 'application/json', 'x-api-key': mask(apiKey), 'x-api-timestamp': timestamp };
+  return res
+    .status(502)
+    .json({ error: 'finik-error', status: r.status, detail: text.slice(0, 300), env: apiHost, keyTail, signed, sentHeaders, sentBody: JSON.stringify(payload) });
 }
 
