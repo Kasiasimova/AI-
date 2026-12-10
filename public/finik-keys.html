@@ -25,6 +25,7 @@
 <main>
   <h1>Ключи для Finik</h1>
   <p class="muted">Пара ключей создаётся прямо в вашем браузере. Никуда не отправляется: ни мне, ни на сервер.</p>
+  <p id="modeline"></p>
 
   <div class="step">
     <h2>1. Создать ключи</h2>
@@ -35,7 +36,7 @@
   <div class="step hidden" id="pub">
     <h2>2. Публичный ключ — для Finik</h2>
     <p class="muted">Этот ключ не секретный. Его нужно загрузить в Finik (или отправить менеджеру Finik).</p>
-    <button id="dlpub">Скачать finik_public.pem</button>
+    <button id="dlpub">Скачать публичный ключ</button>
     <button class="light" id="cppub">Скопировать</button>
     <textarea id="pubtxt" readonly></textarea>
   </div>
@@ -44,7 +45,7 @@
     <h2>3. Приватный ключ — только в Vercel</h2>
     <div class="warn">Это секрет. Никому его не отправляйте, даже мне и в Finik. Вставьте его сами в Vercel → Settings → Environment Variables → имя <b>FINIK_PRIVATE_KEY</b>.</div>
     <p>
-      <button id="dlpriv">Скачать finik_private.pem</button>
+      <button id="dlpriv">Скачать приватный ключ</button>
       <button class="light" id="cppriv">Скопировать</button>
     </p>
     <p class="muted">Сохраните файл у себя. Если закрыть страницу, этот ключ пропадёт, и пару придётся создавать заново.</p>
@@ -52,6 +53,13 @@
 </main>
 <script>
   const $ = (id) => document.getElementById(id);
+  // ?prod — боевые ключи, иначе тестовые. Имена файлов разные, чтобы не перепутать.
+  const prod = new URLSearchParams(location.search).has('prod');
+  const tag = prod ? 'prod' : 'test';
+  $('modeline').innerHTML = prod
+    ? '<b>Боевые ключи</b> (для настоящих оплат). Файлы: finik_prod_public.pem и finik_prod_private.pem.'
+    : '<b>Тестовые ключи</b>. Файлы: finik_test_public.pem и finik_test_private.pem.';
+  document.title = prod ? 'Боевые ключи Finik' : 'Тестовые ключи Finik';
   let pubPem = '', privPem = '';
   const toPem = (buf, label) => {
     const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -82,9 +90,9 @@
     $('gen').disabled = false;
     $('gen').textContent = 'Создать заново';
   };
-  $('dlpub').onclick = () => download(pubPem, 'finik_public.pem');
+  $('dlpub').onclick = () => download(pubPem, `finik_${tag}_public.pem`);
   $('cppub').onclick = (e) => copy(pubPem, e.target);
-  $('dlpriv').onclick = () => download(privPem, 'finik_private.pem');
+  $('dlpriv').onclick = () => download(privPem, `finik_${tag}_private.pem`);
   $('cppriv').onclick = (e) => copy(privPem, e.target);
 </script>
 </body>
