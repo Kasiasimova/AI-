@@ -47,9 +47,10 @@ export default async function handler(req: Req, res: Res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const apiKey = process.env.FINIK_API_KEY;
-  const privateKey = process.env.FINIK_PRIVATE_KEY?.replace(/\\n/g, '\n');
-  const accountId = process.env.FINIK_ACCOUNT_ID;
+  // trim(): при вставке в Vercel часто попадает лишний перенос строки, и подпись не сходится.
+  const apiKey = process.env.FINIK_API_KEY?.trim();
+  const privateKey = process.env.FINIK_PRIVATE_KEY?.replace(/\\n/g, '\n').trim();
+  const accountId = process.env.FINIK_ACCOUNT_ID?.trim();
   if (!apiKey || !privateKey || !accountId) {
     return res.status(503).json({ error: 'not-configured' });
   }
@@ -68,7 +69,7 @@ export default async function handler(req: Req, res: Res) {
   const proto = req.headers['x-forwarded-proto'] ?? 'https';
   const origin = `${proto}://${host}`;
 
-  const apiHost = process.env.FINIK_ENV === 'beta' ? 'beta.api.acquiring.averspay.kg' : 'api.acquiring.averspay.kg';
+  const apiHost = process.env.FINIK_ENV?.trim() === 'beta' ? 'beta.api.acquiring.averspay.kg' : 'api.acquiring.averspay.kg';
   const paymentId = randomUUID();
   const payload = {
     Amount: amount,

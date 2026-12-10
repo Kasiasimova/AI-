@@ -29,7 +29,7 @@ export default async function handler(req: Req, res: Res) {
   }
   const publicKey =
     process.env.FINIK_PUBLIC_KEY?.replace(/\\n/g, '\n') ??
-    (process.env.FINIK_ENV === 'beta' ? FINIK_PUBLIC_KEYS.beta : FINIK_PUBLIC_KEYS.prod);
+    (process.env.FINIK_ENV?.trim() === 'beta' ? FINIK_PUBLIC_KEYS.beta : FINIK_PUBLIC_KEYS.prod);
   const path = (req.url ?? '/api/finik-webhook').split('?')[0];
 
   let ok = false;
@@ -46,7 +46,7 @@ export default async function handler(req: Req, res: Res) {
   const data = (body.data ?? {}) as Record<string, unknown>;
   const fields = (body.fields ?? {}) as Record<string, unknown>;
   const accountId = body.accountId ?? data.accountId ?? fields.accountId;
-  if (process.env.FINIK_ACCOUNT_ID && accountId && accountId !== process.env.FINIK_ACCOUNT_ID) {
+  if (process.env.FINIK_ACCOUNT_ID && accountId && accountId !== process.env.FINIK_ACCOUNT_ID.trim()) {
     console.warn('Finik webhook: чужой счёт');
     return res.status(200).json({ ok: true, ignored: 'other-account' });
   }
