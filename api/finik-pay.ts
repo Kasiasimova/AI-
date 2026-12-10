@@ -12,7 +12,7 @@
  * Документация: https://www.finik.kg/documentation/web-sdk/integration/
  */
 import { randomUUID } from 'node:crypto';
-import { sign } from './_finik-sign.js';
+import { pemKind, sign } from './_finik-sign.js';
 import { about, payment, projects, services } from '../src/content.js';
 
 type Req = { method?: string; body?: unknown; headers: Record<string, string | string[] | undefined> };
@@ -92,7 +92,7 @@ export default async function handler(req: Req, res: Res) {
     signature = sign({ method: 'POST', path: '/v1/payment', host: apiHost, headers, body: payload }, privateKey);
   } catch {
     console.error('Finik sign error: проверьте FINIK_PRIVATE_KEY');
-    return res.status(500).json({ error: 'sign-failed' });
+    return res.status(500).json({ error: 'sign-failed', keyType: pemKind(privateKey) });
   }
 
   const r = await fetch(`https://${apiHost}/v1/payment`, {
