@@ -11,8 +11,8 @@
  *   FINIK_ENV         — 'prod' (по умолчанию) или 'beta' для тестов
  * Документация: https://www.finik.kg/documentation/web-sdk/integration/
  */
-import { createPrivateKey, createPublicKey, randomUUID } from 'node:crypto';
-import { canonical, sign } from './_finik-sign.js';
+import { randomUUID } from 'node:crypto';
+import { sign } from './_finik-sign.js';
 import { about, payment, projects, services } from '../src/content.js';
 
 type Req = { method?: string; body?: unknown; headers: Record<string, string | string[] | undefined> };
@@ -114,21 +114,6 @@ export default async function handler(req: Req, res: Res) {
   const text = await r.text().catch(() => '');
   console.error('Finik error', r.status, text.slice(0, 500));
   // Текст ошибки Finik (без ключей) — чтобы при проверке было видно причину в консоли браузера.
-  // keyTail — конец ПУБЛИЧНОГО ключа, который соответствует приватному в Vercel (не секрет).
-  // Сравнивается с концом файла finik_public.pem, отправленного в Finik.
-  let keyTail = '';
-  try {
-    const pem = createPublicKey(createPrivateKey(privateKey)).export({ type: 'spki', format: 'pem' }).toString();
-    keyTail = pem.trim().split('\n').slice(-3, -1).join(' / ');
-  } catch {
-    /* не важно */
-  }
-  // Для поддержки Finik: строка подписи и заголовки, API-ключ замаскирован.
-  const mask = (v: string) => v.replaceAll(apiKey, `${apiKey.slice(0, 4)}…${apiKey.slice(-2)}`);
-  const signed = mask(canonical({ method: 'POST', path: '/v1/payment', host: apiHost, headers, body: payload }));
-  const sentHeaders = { 'content-type': 'application/json', 'x-api-key': mask(apiKey), 'x-api-timestamp': timestamp };
-  return res
-    .status(502)
-    .json({ error: 'finik-error', status: r.status, detail: text.slice(0, 300), env: apiHost, keyTail, signed, sentHeaders, sentBody: JSON.stringify(payload) });
+  return res.status(502).json({ error: 'finik-error', status: r.status, detail: text.slice(0, 300) });
 }
 
