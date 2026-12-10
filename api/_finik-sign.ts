@@ -38,16 +38,34 @@ export function canonical({ method, path, host, headers, query, body }: SignInpu
   return parts.join('\n');
 }
 
+/**
+ * Приводит PEM в порядок: при вставке в Vercel переносы строк иногда теряются
+ * или превращаются в пробелы. Достаём base64 между BEGIN/END и собираем заново.
+ */
+export function normalizePem(raw: string): string {
+  const text = raw.replace(/\\n/g, '\n').trim();
+  const m = /-----BEGIN ([A-Z ]+)-----([\s\S]*?)-----END \1-----/.exec(text);
+  if (!m) return text;
+  const body = m[2].replace(/[^A-Za-z0-9+/=]/g, '');
+  return `-----BEGIN ${m[1]}-----\n${body.match(/.{1,64}/g)?.join('\n') ?? ''}\n-----END ${m[1]}-----\n`;
+}
+
+/** Что за ключ вставлен (без самого ключа) — для подсказки при ошибке. */
+export function pemKind(raw: string): string {
+  const m = /-----BEGIN ([A-Z ]+)-----/.exec(raw);
+  return m ? m[1] : 'нет строки BEGIN';
+}
+
 export function sign(input: SignInput, privatePem: string): string {
   const s = createSign('SHA256');
   s.update(canonical(input));
-  return s.sign(createPrivateKey(privatePem), 'base64');
+  return s.sign(createPrivateKey(normalizePem(privatePem)), 'base64');
 }
 
 export function verify(input: SignInput, publicPem: string, signature: string): boolean {
   const v = createVerify('SHA256');
   v.update(canonical(input));
-  return v.verify(createPublicKey(publicPem), signature, 'base64');
+  return v.verify(createPublicKey(normalizePem(publicPem)), signature, 'base64');
 }
 
 /** Публичные ключи Finik для проверки вебхуков (https://www.finik.kg/documentation/web-sdk/reference/). */
