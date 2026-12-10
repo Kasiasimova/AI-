@@ -112,6 +112,7 @@ export default async function handler(req: Req, res: Res) {
   }
   const text = await r.text().catch(() => '');
   console.error('Finik error', r.status, text.slice(0, 500));
-  return res.status(502).json({ error: 'finik-error', status: r.status });
+  // Текст ошибки Finik (без ключей) — чтобы при проверке было видно причину в консоли браузера.
+  return res.status(502).json({ error: 'finik-error', status: r.status, detail: text.slice(0, 300) });
 }
 

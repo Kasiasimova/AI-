@@ -190,6 +190,7 @@ function PrepayButton({ index, title, price, full = false }: { index: number | s
           window.location.href = data.url;
           return;
         }
+        console.warn('Finik: автоматическая оплата недоступна, показываю QR', r.status, data);
       } catch {
         /* показываем QR */
       }
