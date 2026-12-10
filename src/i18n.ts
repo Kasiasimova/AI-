@@ -78,6 +78,7 @@ export type SiteText = {
     reportPaid: string;
     paidMsg: (service: string, amount: string, id: string) => string;
     paidMsgGeneric: string;
+    finikReturn: string;
     close: string;
     stripeNote: string;
     offer: string;
@@ -396,6 +397,7 @@ const ru: SiteText = {
     reportPaid: 'Сообщить об оплате в WhatsApp',
     paidMsg: (s, a, id) => `Здравствуйте! Я оплатил(а) «${s}» (${a}). Номер оплаты: …${id}. Давайте обсудим детали проекта.`,
     paidMsgGeneric: 'Здравствуйте! Я оплатил(а) услугу на сайте. Давайте обсудим детали проекта.',
+    finikReturn: 'Спасибо! Если оплата прошла, напишите мне в WhatsApp, и я сразу начну работу над вашим проектом.',
     close: 'Закрыть',
     stripeNote: 'Тестовый режим оплаты Stripe: деньги не списываются. Карта для проверки 4242 4242 4242 4242.',
     offer: 'Публичная оферта',
@@ -807,6 +809,7 @@ const ky: SiteText = {
     reportPaid: 'Төлөм тууралуу WhatsApp’ка жазуу',
     paidMsg: (s, a, id) => `Саламатсызбы! «${s}» (${a}) үчүн төлөдүм. Төлөм номери: …${id}. Долбоордун деталдарын талкуулайлы.`,
     paidMsgGeneric: 'Саламатсызбы! Сайтта кызмат үчүн төлөдүм. Долбоордун деталдарын талкуулайлы.',
+    finikReturn: 'Рахмат! Төлөм өткөн болсо, WhatsApp’ка жазыңыз, долбооруңузду дароо баштайм.',
     close: 'Жабуу',
     stripeNote: 'Stripe төлөмүнүн тест режими: акча чегерилбейт. Текшерүү үчүн карта 4242 4242 4242 4242.',
     offer: 'Коомдук оферта',
@@ -1218,6 +1221,7 @@ const en: SiteText = {
     reportPaid: 'Tell Kasi on WhatsApp',
     paidMsg: (s, a, id) => `Hello! I’ve paid for “${s}” (${a}). Payment ID: …${id}. Let’s discuss the project details.`,
     paidMsgGeneric: 'Hello! I’ve paid for a service on your website. Let’s discuss the project details.',
+    finikReturn: 'Thank you! If the payment went through, message me on WhatsApp and I’ll start on your project right away.',
     close: 'Close',
     stripeNote: 'Stripe test mode: no money is charged. Test card 4242 4242 4242 4242.',
     offer: 'Public offer',

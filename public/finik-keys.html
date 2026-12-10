@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Ключи Finik</title>
+<style>
+  body { margin: 0; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background: #fbf6f1; color: #2a2220; }
+  main { max-width: 680px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  .step { background: #fff; border-radius: 18px; padding: 20px 22px; margin: 18px 0; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+  .step h2 { font-size: 19px; margin: 0 0 8px; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 12px 22px; background: #d9572b; color: #fff; cursor: pointer; margin: 6px 8px 6px 0; }
+  button.light { background: #fff; color: #d9572b; border: 2px solid #d9572b; }
+  button:disabled { opacity: .5; cursor: default; }
+  textarea { width: 100%; box-sizing: border-box; height: 120px; font: 12px/1.4 ui-monospace, monospace; border-radius: 10px; border: 1px solid #ddd; padding: 10px; }
+  .muted { color: #6b5f5a; font-size: 15px; }
+  .warn { background: #fff3cd; border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+  .hidden { display: none; }
+  .ok { color: #1d7a3a; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ключи для Finik</h1>
+  <p class="muted">Пара ключей создаётся прямо в вашем браузере. Никуда не отправляется: ни мне, ни на сервер.</p>
+  <p id="modeline"></p>
+
+  <div class="step">
+    <h2>1. Создать ключи</h2>
+    <button id="gen">Создать пару ключей</button>
+    <span id="genok" class="ok hidden">Готово ✓</span>
+  </div>
+
+  <div class="step hidden" id="pub">
+    <h2>2. Публичный ключ — для Finik</h2>
+    <p class="muted">Этот ключ не секретный. Его нужно загрузить в Finik (или отправить менеджеру Finik).</p>
+    <button id="dlpub">Скачать публичный ключ</button>
+    <button class="light" id="cppub">Скопировать</button>
+    <textarea id="pubtxt" readonly></textarea>
+  </div>
+
+  <div class="step hidden" id="priv">
+    <h2>3. Приватный ключ — только в Vercel</h2>
+    <div class="warn">Это секрет. Никому его не отправляйте, даже мне и в Finik. Вставьте его сами в Vercel → Settings → Environment Variables → имя <b>FINIK_PRIVATE_KEY</b>.</div>
+    <p>
+      <button id="dlpriv">Скачать приватный ключ</button>
+      <button class="light" id="cppriv">Скопировать</button>
+    </p>
+    <p class="muted">Сохраните файл у себя. Если закрыть страницу, этот ключ пропадёт, и пару придётся создавать заново.</p>
+  </div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  // ?prod — боевые ключи, иначе тестовые. Имена файлов разные, чтобы не перепутать.
+  const prod = new URLSearchParams(location.search).has('prod');
+  const tag = prod ? 'prod' : 'test';
+  $('modeline').innerHTML = prod
+    ? '<b>Боевые ключи</b> (для настоящих оплат). Файлы: finik_prod_public.pem и finik_prod_private.pem.'
+    : '<b>Тестовые ключи</b>. Файлы: finik_test_public.pem и finik_test_private.pem.';
+  document.title = prod ? 'Боевые ключи Finik' : 'Тестовые ключи Finik';
+  let pubPem = '', privPem = '';
+  const toPem = (buf, label) => {
+    const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+    return `-----BEGIN ${label}-----\n${b64.match(/.{1,64}/g).join('\n')}\n-----END ${label}-----\n`;
+  };
+  const download = (text, name) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/x-pem-file' }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  const copy = async (text, btn) => {
+    await navigator.clipboard.writeText(text);
+    const old = btn.textContent; btn.textContent = 'Скопировано ✓';
+    setTimeout(() => (btn.textContent = old), 1500);
+  };
+  $('gen').onclick = async () => {
+    if (privPem && !confirm('Создать новую пару? Старые ключи перестанут подходить.')) return;
+    $('gen').disabled = true;
+    const kp = await crypto.subtle.generateKey(
+      { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+      true, ['sign', 'verify']);
+    pubPem = toPem(await crypto.subtle.exportKey('spki', kp.publicKey), 'PUBLIC KEY');
+    privPem = toPem(await crypto.subtle.exportKey('pkcs8', kp.privateKey), 'PRIVATE KEY');
+    $('pubtxt').value = pubPem;
+    ['pub', 'priv', 'genok'].forEach((id) => $(id).classList.remove('hidden'));
+    $('gen').disabled = false;
+    $('gen').textContent = 'Создать заново';
+  };
+  $('dlpub').onclick = () => download(pubPem, `finik_${tag}_public.pem`);
+  $('cppub').onclick = (e) => copy(pubPem, e.target);
+  $('dlpriv').onclick = () => download(privPem, `finik_${tag}_private.pem`);
+  $('cppriv').onclick = (e) => copy(privPem, e.target);
+</script>
+</body>
+</html>

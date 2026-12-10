@@ -174,12 +174,42 @@ function PrepayButton({ index, title, price, full = false }: { index: number | s
   const label = full || payment.prepaymentPercent >= 100 ? t.ui.pay : t.ui.prepay(payment.prepaymentPercent);
 
   if (payment.provider === 'finik-qr' && lang !== 'en' && payment.finikQrUrl) {
+    // Сначала пробуем автоматическую оплату Finik (сумма подставляется сама).
+    // Если ключи Finik ещё не добавлены в Vercel или Finik не ответил — показываем QR, как раньше.
+    const finikPay = async () => {
+      if (!payment.finikApi) return setQrOpen(true);
+      setState('loading');
+      try {
+        const r = await fetch('/api/finik-pay', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ service: index, lang }),
+        });
+        const data = (await r.json().catch(() => ({}))) as { url?: string };
+        if (r.ok && data.url) {
+          window.location.href = data.url;
+          return;
+        }
+        console.warn('Finik: автоматическая оплата недоступна, показываю QR', r.status, data);
+        // ?debug в адресе — показать причину прямо на странице (для проверки подключения).
+        if (window.location.search.includes('debug')) setError(`Finik ${r.status}: ${JSON.stringify(data)}`);
+      } catch {
+        if (window.location.search.includes('debug')) setError('Finik: нет ответа от сервера');
+      }
+      setState('idle');
+      setQrOpen(true);
+    };
     return (
       <>
-        <button type="button" onClick={() => setQrOpen(true)} className={className}>
-          {label}
+        <button type="button" onClick={finikPay} disabled={state === 'loading'} className={className}>
+          {state === 'loading' ? t.ui.opening : label}
         </button>
-        {qrOpen && <FinikQrDialog title={title} price={price} onClose={() => setQrOpen(false)} />}
+        {error && (
+          <p role="alert" className="mt-2 break-all text-xs text-red-600">
+            {error}
+          </p>
+        )}
+        {qrOpen && !error && <FinikQrDialog title={title} price={price} onClose={() => setQrOpen(false)} />}
       </>
     );
   }
@@ -232,9 +262,10 @@ function PaymentNotice() {
   const params = new URLSearchParams(window.location.search);
   const status = params.get('payment');
   const sessionId = params.get('session_id');
-  const [open, setOpen] = useState(status === 'success' || status === 'cancel');
+  const finik = status === 'finik';
+  const [open, setOpen] = useState(status === 'success' || status === 'cancel' || finik);
   const [paid, setPaid] = useState<{ service: string; amount: string; shortId: string } | null>(null);
-  const ok = status === 'success';
+  const ok = status === 'success' || finik;
 
   useEffect(() => {
     if (!ok || !sessionId) return;
@@ -257,7 +288,7 @@ function PaymentNotice() {
     >
       <div className="flex-1 leading-relaxed">
         <p>
-          {ok ? t.ui.paidOk : t.ui.paidCancel}
+          {finik ? t.ui.finikReturn : ok ? t.ui.paidOk : t.ui.paidCancel}
         </p>
         <a
           href={whatsappWith(ok ? waText : t.whatsappMessage)}

@@ -68,6 +68,9 @@ export const payment = {
   // Ссылка на оплату Finik «ИП Касиет Сарылбек кызы» (из приложения Finik): страница с выбором банка и QR, свободная сумма.
   finikQrUrl: 'https://qr.finik.kg/0dea9da6-040d-491a-9d09-3556ec505cfa?type=t',
   finikQrImage: '/pay/finik-qr.png',
+  // finikApi — автоматическая оплата Finik с точной суммой (api/finik-pay.ts).
+  // Пока ключи Finik не добавлены в Vercel, кнопка сама показывает QR, как раньше.
+  finikApi: true,
   title: 'Как проходит оплата',
   points: [
     'Сначала обсуждаем задачу, и я называю точную стоимость вашего сайта.',
