@@ -11,7 +11,7 @@
  *   FINIK_ENV         — 'prod' (по умолчанию) или 'beta' для тестов
  * Документация: https://www.finik.kg/documentation/web-sdk/integration/
  */
-import { randomUUID } from 'node:crypto';
+import { createPrivateKey, createPublicKey, randomUUID } from 'node:crypto';
 import { sign } from './_finik-sign.js';
 import { about, payment, projects, services } from '../src/content.js';
 
@@ -113,6 +113,15 @@ export default async function handler(req: Req, res: Res) {
   const text = await r.text().catch(() => '');
   console.error('Finik error', r.status, text.slice(0, 500));
   // Текст ошибки Finik (без ключей) — чтобы при проверке было видно причину в консоли браузера.
-  return res.status(502).json({ error: 'finik-error', status: r.status, detail: text.slice(0, 300) });
+  // keyTail — конец ПУБЛИЧНОГО ключа, который соответствует приватному в Vercel (не секрет).
+  // Сравнивается с концом файла finik_public.pem, отправленного в Finik.
+  let keyTail = '';
+  try {
+    const pem = createPublicKey(createPrivateKey(privateKey)).export({ type: 'spki', format: 'pem' }).toString();
+    keyTail = pem.trim().split('\n').slice(-3, -1).join(' / ');
+  } catch {
+    /* не важно */
+  }
+  return res.status(502).json({ error: 'finik-error', status: r.status, detail: text.slice(0, 300), env: apiHost, keyTail });
 }
 
