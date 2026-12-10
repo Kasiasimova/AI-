@@ -191,10 +191,8 @@ function PrepayButton({ index, title, price, full = false }: { index: number | s
           return;
         }
         console.warn('Finik: автоматическая оплата недоступна, показываю QR', r.status, data);
-        // ?debug в адресе — показать причину прямо на странице (для проверки подключения).
-        if (window.location.search.includes('debug')) setError(`Finik ${r.status}: ${JSON.stringify(data)}`);
       } catch {
-        if (window.location.search.includes('debug')) setError('Finik: нет ответа от сервера');
+        /* показываем QR */
       }
       setState('idle');
       setQrOpen(true);
@@ -204,12 +202,7 @@ function PrepayButton({ index, title, price, full = false }: { index: number | s
         <button type="button" onClick={finikPay} disabled={state === 'loading'} className={className}>
           {state === 'loading' ? t.ui.opening : label}
         </button>
-        {error && (
-          <p role="alert" className="mt-2 break-all text-xs text-red-600">
-            {error}
-          </p>
-        )}
-        {qrOpen && !error && <FinikQrDialog title={title} price={price} onClose={() => setQrOpen(false)} />}
+        {qrOpen && <FinikQrDialog title={title} price={price} onClose={() => setQrOpen(false)} />}
       </>
     );
   }
