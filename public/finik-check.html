@@ -24,16 +24,16 @@
 <body>
 <main>
   <h1>Совпадают ли ключи?</h1>
-  <p class="muted">Проверка идёт прямо в вашем браузере. Файлы никуда не отправляются: ни мне, ни на сервер.</p>
+  <p class="muted">Порядок файлов не важен. Проверка идёт прямо в вашем браузере. Файлы никуда не отправляются: ни мне, ни на сервер.</p>
 
   <div class="step">
-    <h2>1. Приватный ключ</h2>
+    <h2>1. Первый файл</h2>
     <label class="pick">Выбрать файл<input id="priv" type="file" accept=".pem,.txt,text/plain" /></label>
     <span class="name" id="privName">например, finik_prod_private.pem</span>
   </div>
 
   <div class="step">
-    <h2>2. Публичный ключ</h2>
+    <h2>2. Второй файл</h2>
     <label class="pick">Выбрать файл<input id="pub" type="file" accept=".pem,.txt,text/plain" /></label>
     <span class="name" id="pubName">например, finik_prod_public.pem</span>
   </div>
@@ -42,39 +42,54 @@
 </main>
 <script>
 const files = { priv: null, pub: null };
-function der(text, label) {
+function parse(text) {
   const m = text.match(/-----BEGIN ([A-Z ]+)-----([\s\S]*?)-----END/);
-  if (!m) throw new Error('В файле нет строки «-----BEGIN ...». Это точно ключ?');
-  if (m[1] !== label) throw new Error('Ожидался «' + label + '», а в файле «' + m[1] + '». Похоже, файлы перепутаны.');
+  if (!m) return { label: null };
   const b64 = m[2].replace(/[^A-Za-z0-9+/=]/g, '');
-  return Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer;
+  return { label: m[1], der: Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer };
+}
+function what(label) {
+  if (label === 'PRIVATE KEY') return 'ПРИВАТНЫЙ ключ';
+  if (label === 'PUBLIC KEY') return 'ПУБЛИЧНЫЙ ключ';
+  if (label === 'RSA PRIVATE KEY') return 'приватный ключ старого формата';
+  return label ? label : 'не ключ (нет строки BEGIN)';
 }
 const alg = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };
 async function check() {
   const box = document.getElementById('result');
   if (!files.priv || !files.pub) return;
+  const one = parse(files.priv.text), two = parse(files.pub.text);
+  const info = 'Файл «' + files.priv.name + '» — это ' + what(one.label) + '. Файл «' + files.pub.name + '» — это ' + what(two.label) + '.';
+  const priv = [one, two].find(x => x.label === 'PRIVATE KEY');
+  const pub = [one, two].find(x => x.label === 'PUBLIC KEY');
+  if (!priv || !pub) {
+    box.className = 'bad';
+    box.innerHTML = '❌ Нужны один приватный и один публичный ключ<small></small>';
+    box.querySelector('small').textContent = info;
+    return;
+  }
   try {
-    const pk = await crypto.subtle.importKey('pkcs8', der(files.priv, 'PRIVATE KEY'), alg, true, ['sign']);
-    const pu = await crypto.subtle.importKey('spki', der(files.pub, 'PUBLIC KEY'), alg, true, ['verify']);
+    const pk = await crypto.subtle.importKey('pkcs8', priv.der, alg, true, ['sign']);
+    const pu = await crypto.subtle.importKey('spki', pub.der, alg, true, ['verify']);
     const a = (await crypto.subtle.exportKey('jwk', pk)).n;
     const b = (await crypto.subtle.exportKey('jwk', pu)).n;
-    const sig = await crypto.subtle.sign(alg, pk, new TextEncoder().encode('finik-check'));
-    const ok = a === b && await crypto.subtle.verify(alg, pu, sig, new TextEncoder().encode('finik-check'));
+    const data = new TextEncoder().encode('finik-check');
+    const sig = await crypto.subtle.sign(alg, pk, data);
+    const ok = a === b && await crypto.subtle.verify(alg, pu, sig, data);
     box.className = ok ? 'ok' : 'bad';
-    box.innerHTML = ok
-      ? '✅ Совпадают<small>Этот приватный ключ и этот публичный ключ — одна пара.</small>'
-      : '❌ Не совпадают<small>Это ключи из разных пар. Публичный ключ надо брать из той же пары, что и приватный.</small>';
+    box.innerHTML = (ok ? '✅ Совпадают — это одна пара' : '❌ Не совпадают — это ключи из разных пар') + '<small></small>';
+    box.querySelector('small').textContent = info;
   } catch (e) {
     box.className = 'bad';
     box.innerHTML = '❌ Не получилось проверить<small></small>';
-    box.querySelector('small').textContent = e.message || String(e);
+    box.querySelector('small').textContent = info + ' ' + (e.message || String(e));
   }
 }
 for (const id of ['priv', 'pub']) {
   document.getElementById(id).addEventListener('change', async ev => {
     const f = ev.target.files[0]; if (!f) return;
     document.getElementById(id + 'Name').textContent = f.name;
-    files[id] = await f.text();
+    files[id] = { name: f.name, text: await f.text() };
     check();
   });
 }
