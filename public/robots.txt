@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /finik-keys.html
+Disallow: /finik-check.html
+
+Sitemap: https://www.kasi-digital.com/sitemap.xml
