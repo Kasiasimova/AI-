@@ -1,3 +1,6 @@
 {
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/(oferta|privacy)/:rest*", "destination": "/legal.html" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
 }
