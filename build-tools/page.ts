@@ -40,7 +40,7 @@ function values(l: Lang): Record<string, string> {
 
   const systems = t.projects.map((x, i) => {
     const p = projects[i] as Price;
-    const cost = l === 'en' ? `<b>${ui.from(usd(p))}</b>` : `<b>${ui.from(usd(p))}</b><span>≈ ${main(p)}</span>`;
+    const cost = l === 'en' ? `<b>${ui.from(usd(p))}</b>` : `<b>${ui.from(main(p))}</b>`;
     return `<section class="sys" id="s${i + 1}" data-f="solo:${i}"><div class="text item"><!--l--><h2>${e(x.title)}</h2><p>${e(x.text)}</p>${i in SAME ? who(SAME[i]) : ''}<ul class="inc">${x.includes.map((y) => `<li>${e(y)}</li>`).join('')}</ul><p class="cost">${cost}</p><p class="term">${ui.term}: ${e(x.term)}</p><div class="go">${waLink('btn', o.msg.replace('{}', x.title), o.ask)}${pay(`system-${i}`, x.title, p)}<span class="count">${o.of.replace('{}', String(i + 1))}</span></div><!--/l--></div></section>`;
   }).join('\n');
 
@@ -69,7 +69,12 @@ export function renderPage(template: string): string {
   if (texts.ru.projects.length !== 20) throw new Error('Ожидалось 20 решений: сцена рассчитана на 20 устройств');
   for (const [p, s] of Object.entries(SAME))
     if ((projects[Number(p)] as Price).priceSom !== services[s].priceSom) throw new Error(`Цены решения ${Number(p) + 1} и вида сайта ${s + 1} разошлись: проверьте src/content.ts`);
-  const fill = (l: Lang) => Object.entries(values(l)).reduce((h, [k, v]) => h.replaceAll(`%${k}%`, () => v), template);
+  // Один проход по шаблону: вставленный текст повторно не сканируется. Иначе ссылка WhatsApp
+  // с «…» (в ссылке это %C2%AB) совпадала с меткой %C2% и портилась.
+  const fill = (l: Lang) => {
+    const v = values(l);
+    return template.replace(/%([A-Z0-9]+)%/g, (m, k: string) => (k in v ? v[k] : m));
+  };
   const data = Object.fromEntries(LANGS.map((l) => {
     const t = texts[l];
     return [l, { title: t.htmlTitle, desc: t.metaDescription, wa: wa(t.whatsappMessage), alt: OWN[l].alt, html: l === 'ru' ? undefined : parts(fill(l)) }];
